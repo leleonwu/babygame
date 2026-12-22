@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7fd3ff">
+<title>豆豆学习岛</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css?v=3.2.0">
+<link rel="stylesheet" href="css/v3.css?v=3.2.0">
+</head>
+<body>
+
+<!-- 开始页 -->
+<section id="start" class="screen on">
+  <div class="hero-card">
+    <img src="img/fox_mascot.webp" alt="小狐狸豆豆" class="hero-fox">
+  </div>
+  <h1>豆豆学习岛</h1>
+  <p class="hero-sub">玩中学加减 · 读古诗 · 翻水彩绘本 · 识字与英语</p>
+  <button id="btnStart" class="bigbtn">▶ 开始冒险</button>
+</section>
+
+<!-- 群岛地图 & 今日小探险 -->
+<section id="map" class="screen">
+  <header>
+    <div class="talk small"><button class="buddy" id="mapBuddy">🦊</button><div class="bubble">你想先去哪座小岛玩呀？</div></div>
+    <div class="hdr-right">
+      <button id="btnOpenGarden" class="pill-chip" aria-label="小狐狸花园">🌸 花园</button>
+      <div class="stars">⭐ <span id="totalStars">0</span></div>
+      <button id="btnParentGate" class="roundbtn sm" aria-label="家长设置">⚙️</button>
+    </div>
+  </header>
+  <div id="dailyBar" class="daily-bar"></div>
+  <div id="islands" class="islands-v3"></div>
+</section>
+
+<!-- 选关卡 -->
+<section id="levels" class="screen">
+  <header>
+    <button id="btnBackMap" class="roundbtn" aria-label="回地图">🏝️</button>
+    <h2 id="lvTitle"></h2>
+    <div class="stars">⭐ <span id="lvStars">0</span></div>
+  </header>
+  <div id="levelGrid"></div>
+</section>
+
+<!-- 闯关游戏 -->
+<section id="game" class="screen">
+  <header>
+    <button id="btnHome" class="roundbtn" aria-label="回到选关">🏠</button>
+    <div id="dots"></div>
+    <div class="stars" id="sessStarsBox">⭐ <span id="sessStars">0</span></div>
+  </header>
+  <div class="talk"><button class="buddy" id="buddy" aria-label="再听一遍">🦊</button><div class="bubble" id="bubble"></div></div>
+  <div id="stage"></div>
+  <div id="opts"></div>
+</section>
+
+<!-- 结算 -->
+<section id="end" class="screen">
+  <div class="logo">🎉</div>
+  <div id="endStars"></div>
+  <h2 id="endText"></h2>
+  <div class="endbtns">
+    <button id="btnNext" class="bigbtn">▶ 下一关</button>
+    <button id="btnAgain" class="bigbtn alt">🔁 再玩一次</button>
+    <button id="btnLevels" class="bigbtn alt2">🏠 回列表</button>
+  </div>
+</section>
+
+<!-- 诗画亭书架 -->
+<section id="poemShelfScreen" class="screen">
+  <header>
+    <button id="btnPoemShelfBack" class="roundbtn" aria-label="回地图">🏝️</button>
+    <h2>📜 诗画亭 · 古诗启蒙</h2>
+    <div class="stars">⭐ <span id="poemShelfStars">0</span></div>
+  </header>
+  <div id="poemGrid" class="media-grid"></div>
+</section>
+
+<!-- 诗画亭四步剧场 -->
+<section id="poemScreen" class="screen">
+  <header>
+    <button id="btnPoemClose" class="roundbtn" aria-label="返回书架">⬅</button>
+    <div class="hdr-mid"><h2 id="poemHeaderTitle"></h2><div id="poemSteps" class="step-dots"><i></i><i></i><i></i><i></i></div></div>
+    <div class="hdr-spacer"></div>
+  </header>
+  <div id="poemBody" class="full-body"></div>
+</section>
+
+<!-- 绘本书屋书架 -->
+<section id="bookShelfScreen" class="screen">
+  <header>
+    <button id="btnBookShelfBack" class="roundbtn" aria-label="回地图">🏝️</button>
+    <h2>📖 绘本书屋 · 伴读故事</h2>
+    <div class="stars">⭐ <span id="bookShelfStars">0</span></div>
+  </header>
+  <div id="bookGrid" class="media-grid"></div>
+</section>
+
+<!-- 绘本阅读器 -->
+<section id="bookScreen" class="screen">
+  <header>
+    <button id="btnBookClose" class="roundbtn" aria-label="返回书屋">⬅</button>
+    <h2 id="bookHeaderTitle"></h2>
+    <div class="stars" id="bookProgress">1 / 7</div>
+  </header>
+  <div id="bookBody" class="full-body"></div>
+</section>
+
+<!-- 小狐狸花园与贴纸册 -->
+<section id="gardenScreen" class="screen">
+  <header>
+    <button id="btnGardenBack" class="roundbtn" aria-label="回地图">🏝️</button>
+    <h2>🌸 豆豆的小花园</h2>
+    <div class="stars">可用 ⭐ <span id="gardenAvailStars">0</span></div>
+  </header>
+  <div class="garden-layout">
+    <div class="garden-left">
+      <div class="garden-preview">
+        <div class="fox-stage">
+          <img src="img/fox_mascot.webp" alt="豆豆" class="garden-fox">
+          <div id="foxHatSlot" class="hat-slot"></div>
+        </div>
+        <div id="gardenProps" class="garden-props"></div>
+        <div class="garden-earned">累计获得 ⭐ <span id="gardenTotalEarned">0</span></div>
+      </div>
+      <div class="sticker-box">
+        <div class="box-title">🏅 我的贴纸收集册</div>
+        <div id="stickerWall" class="sticker-wall"></div>
+      </div>
+    </div>
+    <div class="garden-right">
+      <div class="box-title">🎁 用星星兑换小礼物</div>
+      <div id="gardenShop" class="shop-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 家长验证门禁 -->
+<div id="parentGateModal" class="modal-mask">
+  <div class="modal-card compact">
+    <h3>🔒 家长验证</h3>
+    <p>请算出这道题进入设置面板：</p>
+    <div id="gateQuestion" class="gate-q"></div>
+    <input type="number" id="gateInput" class="gate-input" placeholder="输入答案">
+    <div id="gateErr" class="gate-err"></div>
+    <div class="modal-btns">
+      <button type="button" id="gateCancel" class="pillbtn alt">取消</button>
+      <button type="button" id="gateOk" class="pillbtn">进入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 家长控制台 -->
+<div id="parentModal" class="modal-mask">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>⚙️ 家长控制台</h3>
+      <span id="pSessionUsed" class="used-pill"></span>
+    </div>
+    <div class="p-report" id="pReport"></div>
+    <div id="pHelpTip" class="p-help-tip"></div>
+    <div class="p-settings">
+      <label><input type="checkbox" id="pVoice"> 开启语音朗读</label>
+      <label><input type="checkbox" id="pSfx"> 开启按键与鼓励音效</label>
+      <label><input type="checkbox" id="pPinyin"> 古诗 / 绘本显示拼音提示</label>
+      <label><input type="checkbox" id="pKaiti"> 汉字教学切换为楷体</label>
+      <label><input type="checkbox" id="pChallenge"> 开启「高手挑战营」（原大数/竖式/拼写）</label>
+      <label>护眼休息提醒：
+        <select id="pRestMin">
+          <option value="10">10 分钟</option>
+          <option value="15">15 分钟（推荐）</option>
+          <option value="20">20 分钟</option>
+          <option value="0">关闭提醒</option>
+        </select>
+      </label>
+      <label>孩子熟字档位：
+        <select id="pHanziTier">
+          <option value="100">入门（约 100 字）</option>
+          <option value="150">巩固（约 150 字）</option>
+          <option value="200">进阶（200 字+）</option>
+        </select>
+      </label>
+    </div>
+    <div class="p-backup">
+      <div class="p-backup-head">💾 存档备份与迁移（换平板 / 切在线版防丢进度）</div>
+      <div class="p-backup-btns">
+        <button type="button" id="pExportFile" class="mini-btn">导出文件</button>
+        <button type="button" id="pImportFile" class="mini-btn alt">导入文件</button>
+        <button type="button" id="pCopyCode" class="mini-btn">复制存档码</button>
+        <button type="button" id="pImportText" class="mini-btn alt">粘贴导入</button>
+        <input type="file" id="pImportInput" accept=".json,application/json" style="display:none">
+      </div>
+      <textarea id="pBackupText" class="backup-area" rows="2" placeholder="点击「复制存档码」生成备份，或粘贴之前备份的内容后点击「粘贴导入」"></textarea>
+      <div id="pBackupMsg" class="backup-msg"></div>
+    </div>
+    <div class="modal-btns">
+      <button type="button" id="pResetTimer" class="pillbtn alt">重置计时</button>
+      <button type="button" id="pSave" class="pillbtn">保存并返回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 护眼休息提醒 -->
+<div id="restModal" class="modal-mask dusk">
+  <div class="modal-card compact">
+    <img src="img/fox_mascot.webp" alt="休息一下" class="rest-fox">
+    <h3>🌙 该让眼睛休息一下啦</h3>
+    <p>豆豆有点困了～我们去看看远处的大树和蓝天，喝口水活动一下吧！</p>
+    <button type="button" id="btnRestDone" class="bigbtn alt">我休息好啦，继续玩</button>
+  </div>
+</div>
+
+<!-- 轻提示 Toast -->
+<div id="toast" class="toast"></div>
+
+<script src="js/v3-audio-map.js?v=3.2.0"></script>
+<script src="js/core.js?v=3.2.0"></script>
+<script src="js/store.js?v=3.2.0"></script>
+<script src="js/bank.js?v=3.2.0"></script>
+<script src="js/v3-data.js?v=3.2.0"></script>
+<script src="js/v3-extra.js?v=3.2.0"></script>
+<script src="js/engines.js?v=3.2.0"></script>
+<script src="js/poem.js?v=3.2.0"></script>
+<script src="js/storybook.js?v=3.2.0"></script>
+<script src="js/parent.js?v=3.2.0"></script>
+<script src="js/app.js?v=3.2.0"></script>
+</body>
+</html>

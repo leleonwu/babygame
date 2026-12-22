@@ -1,0 +1,23 @@
+# 构建输出与临时产物
+android/build-direct/
+android/app/build/
+android/.gradle/
+android/app/src/main/assets/www/
+android/local.properties
+*.apk
+*.apk.idsig
+*.part
+
+# 敏感签名密钥（务必单独冷备份到加密盘/U盘，切勿提交到公开仓库！）
+android/doudou.jks
+android/keystore.properties
+
+# 本地工具依赖与虚拟环境
+tools/.venv/
+tools/node_modules/
+node_modules/
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db
+*.log

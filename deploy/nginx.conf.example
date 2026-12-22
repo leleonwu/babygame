@@ -1,0 +1,55 @@
+# 豆豆学习岛 Nginx 配置示例（使用非 80/443 自定义端口，如 8088）
+# 放到 /etc/nginx/conf.d/babygame.conf 后执行 nginx -t && nginx -s reload
+# 记得在云服务器安全组 / 防火墙放行 TCP 8088 端口！
+
+server {
+    listen 8088;
+    server_name _;
+
+    root /var/www/babygame;
+    index index.html;
+    charset utf-8;
+
+    # 确保 WebP 与 MP3 响应类型正确
+    types {
+        text/html              html htm;
+        text/css               css;
+        application/javascript js mjs;
+        application/json       json;
+        audio/mpeg             mp3;
+        image/webp             webp;
+        image/jpeg             jpg jpeg;
+        image/png              png;
+        image/svg+xml          svg;
+    }
+
+    # 文本资源开启 gzip，JS/CSS 更新包仅约 120KB
+    gzip on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # 入口与版本文件禁止强缓存，保证每次发布都能立刻感知
+    location ~* /(index\.html|version\.json|sw\.js|manifest\.json)$ {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        expires 0;
+    }
+
+    # 音频与水彩插画按内容 hash 永久不可变缓存，省流量且秒开
+    location ~* ^/(audio|img)/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        access_log off;
+    }
+
+    # JS / CSS 配合 ?v= 版本参数长缓存
+    location ~* \.(js|css)$ {
+        add_header Cache-Control "public, max-age=2592000";
+    }
+
+    # 禁止访问隐藏文件或非静态目录
+    location ~ /\. { deny all; }
+    location ~* ^/(tools|android|docs)/ { deny all; }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

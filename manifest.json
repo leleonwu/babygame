@@ -1,0 +1,11 @@
+{
+  "name": "豆豆学习岛",
+  "short_name": "豆豆学习岛",
+  "description": "5岁儿童益智学习岛：数学启蒙、互动古诗、水彩绘本、识字与英语",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fff8e8",
+  "theme_color": "#7fd3ff",
+  "icons": []
+}
