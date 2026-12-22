@@ -24,6 +24,12 @@ const StoryBook = {
     const b = this.book;
     const p = b.pages[this.pageIdx];
     const total = b.pages.length;
+    const nextPg = b.pages[this.pageIdx + 1];
+    if (nextPg) {
+      if (nextPg.img) preloadImages([nextPg.img]);
+      if (nextPg.say) Voice.preload([zhClip(nextPg.say)]);
+      if (nextPg.text) Voice.preload([zhClip(nextPg.text)]);
+    }
     $('#bookHeaderTitle').textContent = `《${b.title}》`;
     $('#bookProgress').textContent = `${this.pageIdx + 1} / ${total}`;
     const body = $('#bookBody');

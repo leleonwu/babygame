@@ -407,16 +407,16 @@ Object.assign(V3_GEN, {
       if (i % 5 === 0) b = a;
       const ans = a > b ? '>' : (a < b ? '<' : '=');
       const opts = ['>', '<', '='];
-      const hint = a > b ? `${a} 比 ${b} 大` : (a < b ? `${a} 比 ${b} 小` : `${a} 和 ${b} 一样大`);
+      const hint = a > b ? '左边更大！' : (a < b ? '右边更大！' : '两边一样大！');
       qs.push({
         t: 'c',
         masteryKey: `math:cmp:${a}?${b}`,
         stage: `<div class="eq"><span>${a}</span> <span class="blank">?</span> <span>${b}</span></div><div class="hint">大嘴巴总是朝着更大的数哦</div>`,
         text: `${a} 和 ${b}，谁更大？`,
-        say: [zhClip(`比一比，${a} 和 ${b}，中间应该放哪个符号呢？`)],
+        say: [zhClip('比一比，哪一边更大呢？')],
         opts: opts.map(s => ({ b: s, l: s === '>' ? '大于' : (s === '<' ? '小于' : '等于') })),
         ans: opts.indexOf(ans),
-        after: [zhClip(`${hint}！`)],
+        after: [zhClip(hint)],
       });
     }
     return qs;

@@ -36,6 +36,7 @@ const Parent = {
     $('#pSfx').checked = !!s.sfx;
     $('#pKaiti').checked = !!s.kaiti;
     $('#pPinyin').checked = !!s.pinyin;
+    $('#pAutoAdvance').checked = s.autoAdvance !== false;
     $('#pChallenge').checked = !!s.showChallenge;
     $('#pRestMin').value = String(s.restMinutes);
     $('#pHanziTier').value = String(s.hanziTier);
@@ -84,6 +85,7 @@ const Parent = {
     s.sfx = $('#pSfx').checked;
     s.kaiti = $('#pKaiti').checked;
     s.pinyin = $('#pPinyin').checked;
+    s.autoAdvance = $('#pAutoAdvance').checked;
     s.showChallenge = $('#pChallenge').checked;
     s.restMinutes = Number($('#pRestMin').value);
     s.hanziTier = Number($('#pHanziTier').value);

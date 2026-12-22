@@ -1,7 +1,7 @@
 'use strict';
 /* 核心基础工具：随机、双模语音队列（优先本地 mp3，缺失时自动回退原生/浏览器 TTS）、WebAudio 轻音效 */
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const SCHEMA_VERSION = 3;
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -75,6 +75,25 @@ const Voice = {
       }
     }
     return exact[0] || null;
+  },
+  _preloaded: [],
+  preload(items) {
+    const list = [].concat(items || []).filter(Boolean);
+    list.forEach(item => {
+      const id = typeof item === 'string' ? item : item.id;
+      if (!id) return;
+      const src = 'audio/' + id + '.mp3';
+      if (this._preloaded.some(a => a.dataset && a.dataset.src === src)) return;
+      try {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.dataset.src = src;
+        a.src = src;
+        a.load();
+        this._preloaded.push(a);
+        if (this._preloaded.length > 10) this._preloaded.shift();
+      } catch (e) {}
+    });
   },
   stop() {
     this.run++;
@@ -229,3 +248,36 @@ const Sfx = {
   win()   { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * 0.13, 0.35, 'sine', 0.18)); },
   yawn()  { [440, 392, 349, 294].forEach((f, i) => this.tone(f, i * 0.25, 0.4, 'sine', 0.12)); },
 };
+
+/* 预加载插画 WebP 与轻盈纸屑礼花动效 */
+function preloadImages(urls) {
+  [].concat(urls || []).filter(Boolean).forEach(u => {
+    try { const im = new Image(); im.src = u; } catch (e) {}
+  });
+}
+
+function fxBurst(count = 16) {
+  try {
+    let layer = document.getElementById('fxLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'fxLayer';
+      layer.className = 'fx-layer';
+      document.body.appendChild(layer);
+    }
+    const icons = ['⭐', '✨', '🎉', '🌸', '💛', '💙', '💚'];
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'fx-dot';
+      sp.textContent = icons[i % icons.length];
+      sp.style.left = (25 + Math.random() * 50) + 'vw';
+      sp.style.top = (25 + Math.random() * 25) + 'vh';
+      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 38) + 'vmin');
+      sp.style.setProperty('--dy', (-14 - Math.random() * 24) + 'vmin');
+      sp.style.setProperty('--rot', ((Math.random() - 0.5) * 420) + 'deg');
+      sp.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
+      layer.appendChild(sp);
+      setTimeout(() => sp.remove(), 1200);
+    }
+  } catch (e) {}
+}

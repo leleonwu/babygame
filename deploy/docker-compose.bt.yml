@@ -1,0 +1,53 @@
+# 宝塔面板 / 独立部署专用完整 YAML（全自动拉取 + 超时保护 + 零宿主机路径依赖）
+# 改端口只需修改 ports 左边的宿主机端口，右边保持 8088（与 Nginx 配置一致）
+
+services:
+  sync:
+    image: alpine/git
+    container_name: doudou-sync
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        git config --global --add safe.directory /repo
+        git config --global http.lowSpeedLimit 1000
+        git config --global http.lowSpeedTime 15
+        if [ ! -d /repo/.git ]; then
+          git clone --depth 1 https://github.com/leleonwu/babygame.git /repo
+        else
+          (cd /repo && git pull --ff-only origin main) || echo "警告：git pull 超时或失败，继续使用已有代码"
+        fi
+        if [ ! -f /www/version.json ] || ! cmp -s /repo/version.json /www/version.json || [ ! -d /www/audio ]; then
+          mkdir -p /www /conf
+          rm -rf /www/*
+          cp -f /repo/index.html /repo/manifest.json /repo/version.json /repo/sw.js /www/
+          cp -r /repo/css /repo/js /repo/img /repo/audio /www/
+          cp -f /repo/deploy/nginx.conf.example /conf/default.conf
+          echo "已更新静态文件，当前版本：" && cat /www/version.json
+        else
+          cp -f /repo/deploy/nginx.conf.example /conf/default.conf
+          echo "版本未变化，跳过重复拷贝：" && cat /www/version.json
+        fi
+    volumes:
+      - babygame_repo:/repo
+      - babygame_www:/www
+      - babygame_conf:/conf
+    restart: "no"
+
+  babygame:
+    image: nginx:alpine
+    container_name: doudou-island
+    restart: unless-stopped
+    depends_on:
+      sync:
+        condition: service_completed_successfully
+    ports:
+      - "28088:8088"
+    volumes:
+      - babygame_www:/var/www/babygame:ro
+      - babygame_conf:/etc/nginx/conf.d:ro
+
+volumes:
+  babygame_repo:
+  babygame_www:
+  babygame_conf:

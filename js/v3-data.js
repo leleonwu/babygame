@@ -376,7 +376,7 @@ const V3_GEN = {
           item: food.e,
           friend: ani.e,
           text: `${ani.name}先有 ${a} ${food.m}，再送它 ${b} ${food.m}，一共几${food.m}？`,
-          say: [zhClip(`${ani.name}盘子里有${a}${food.m}${food.name}，请你再点${b}${food.m}送给它，然后数一数一共有几${food.m}。`)],
+          say: [zhClip('点一点，把食物放进小动物的盘子里吧！')],
           after: [zhClip(`${a}加${b}等于${a + b}！${ani.name}真开心！`)],
         });
       } else {
@@ -390,7 +390,7 @@ const V3_GEN = {
           item: food.e,
           friend: ani.e,
           text: `有 ${a} ${food.m}${food.name}，吃掉 ${b} ${food.m}，还剩几${food.m}？`,
-          say: [zhClip(`${ani.name}有${a}${food.m}${food.name}，请点一点吃掉${b}${food.m}，看看还剩下几${food.m}？`)],
+          say: [zhClip('点一点吃掉几个，看看还剩多少？')],
           after: [zhClip(`${a}减${b}等于${a - b}！`)],
         });
       }

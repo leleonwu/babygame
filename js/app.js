@@ -9,8 +9,24 @@ const LINES = BANK.lines;
 
 let session = null;
 let token = 0;
+let autoNextTimer = 0;
+
+function clearAutoNext() {
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = 0; }
+  const btn = $('#btnNextQ');
+  if (btn) btn.hidden = true;
+}
+
+function advanceNow() {
+  if (!session) return;
+  token++;
+  clearAutoNext();
+  Voice.stop();
+  nextQuestion();
+}
 
 function show(id) {
+  if (id !== 'game') clearAutoNext();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 }
 const starRow = n => [0, 1, 2].map(i => `<span class="${i < n ? '' : 'off'}">⭐</span>`).join('');
@@ -108,6 +124,7 @@ function getIslandMaxStars(meta) {
 /* ---------- 地图与今日小探险 ---------- */
 function showMap(speak) {
   token++;
+  clearAutoNext();
   session = null;
   PoemStage.close();
   StoryBook.close();
@@ -140,6 +157,17 @@ function showMap(speak) {
     b.onclick = () => { Sfx.tap(); st.run(); };
     pills.appendChild(b);
   });
+
+  // 错题温柔回顾（存在薄弱知识点时出现）
+  const reviewPool = buildReviewPool(4);
+  if (reviewPool.length > 0) {
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'daily-pill review';
+    rb.textContent = `🔁 错题回顾 (${reviewPool.length})`;
+    rb.onclick = () => { Sfx.tap(); startReview(reviewPool); };
+    pills.appendChild(rb);
+  }
 
   const box = $('#islands');
   box.innerHTML = '';
@@ -269,6 +297,48 @@ function sampleQuestions(pool, n) {
   return out.concat(rest).slice(0, Math.min(n, pool.length));
 }
 
+/* ---------- 错题温柔回顾（从掌握度记录匹配可重练题目） ---------- */
+function buildReviewPool(limit = 4) {
+  const weakKeys = Store.getWeakKeys(8);
+  if (!weakKeys.length) return [];
+  const allQs = [];
+  ['math', 'chinese', 'english', 'science'].forEach(gid => {
+    getLevelsFor(gid).forEach(lv => {
+      if (lv.build) allQs.push(...lv.build());
+    });
+  });
+  const picked = [];
+  const used = new Set();
+  for (const k of weakKeys) {
+    const hit = allQs.find(q => q.masteryKey === k && !used.has(k));
+    if (hit) {
+      picked.push(hit);
+      used.add(k);
+      if (picked.length >= limit) break;
+    }
+  }
+  return picked;
+}
+
+function startReview(qs) {
+  token++;
+  session = {
+    id: 'review',
+    lv: { key: 'review', name: '错题回顾', intro: [zhClip('来温柔地复习一下刚刚卡壳的小题目吧！')] },
+    lvIdx: 0,
+    levels: [],
+    qs,
+    i: 0,
+    firsts: 0,
+    first: true,
+    isReview: true,
+    onDone: () => showMap(false),
+  };
+  $('#sessStars').textContent = 0;
+  show('game');
+  nextQuestion();
+}
+
 /* ---------- 进行一关 ---------- */
 function startLevel(id, levelKey, onDone) {
   token++;
@@ -294,6 +364,7 @@ function startLevel(id, levelKey, onDone) {
 }
 
 function nextQuestion() {
+  clearAutoNext();
   const s = session;
   if (!s) return;
   if (s.i >= s.qs.length) return finish();
@@ -319,6 +390,11 @@ function nextQuestion() {
   const intro = s.first ? (s.lv.intro || []) : [];
   Voice.say(intro.concat(q.say || []));
   s.first = false;
+
+  // 后台预加载当前题反馈音频 & 下一题音频，切换更流畅
+  if (q.after && q.after.length) Voice.preload(q.after);
+  const nextQ = s.qs[s.i];
+  if (nextQ && nextQ.say) Voice.preload(nextQ.say);
 }
 
 function solved() {
@@ -327,6 +403,7 @@ function solved() {
   s.locked = true;
   $('#stage').classList.add('solved');
   Sfx.good();
+  fxBurst(16);
 
   const firstTry = s.errs === 0;
   if (q.masteryKey) Store.recordMastery(q.masteryKey, firstTry);
@@ -339,23 +416,40 @@ function solved() {
     box.classList.add('bump');
   }
   const my = token;
+  const btn = $('#btnNextQ');
+  if (btn) {
+    btn.textContent = s.i >= s.qs.length ? '看成绩 ➜' : '下一题 ➜';
+    btn.hidden = false;
+  }
+  const auto = Store.data.settings.autoAdvance !== false;
   Voice.say([pick(LINES.praise)].concat(q.after || [])).then(() => {
-    setTimeout(() => { if (my === token) nextQuestion(); }, 420);
+    if (my !== token || !auto) return;
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = 0;
+      if (my === token) {
+        if (btn) btn.hidden = true;
+        nextQuestion();
+      }
+    }, 420);
   });
 }
 
 function finish() {
   token++;
+  clearAutoNext();
+  fxBurst(32);
   const s = session, n = s.qs.length;
   const stars = s.firsts === n ? 3 : s.firsts >= n * 0.6 ? 2 : 1;
-  Store.setBest(s.id, s.lv.key, stars);
-  if (s.id === 'math') Store.markDailyStep('math');
-  if (s.id === 'chinese' || s.id === 'english') Store.markDailyStep('lang');
+  if (!s.isReview) {
+    Store.setBest(s.id, s.lv.key, stars);
+    if (s.id === 'math') Store.markDailyStep('math');
+    if (s.id === 'chinese' || s.id === 'english') Store.markDailyStep('lang');
+  }
 
   $('#endStars').innerHTML = [0, 1, 2].map(i =>
     `<span class="${i < stars ? '' : 'off'}" style="animation-delay:${i * 0.2}s">⭐</span>`).join('');
-  $('#endText').textContent = `一次答对 ${s.firsts} / ${n} 题`;
-  $('#btnNext').style.display = s.lvIdx + 1 < s.levels.length ? '' : 'none';
+  $('#endText').textContent = s.isReview ? `复习完成！一次答对 ${s.firsts} / ${n} 题` : `一次答对 ${s.firsts} / ${n} 题`;
+  $('#btnNext').style.display = (!s.isReview && s.lvIdx + 1 < s.levels.length) ? '' : 'none';
   show('end');
   Sfx.win();
   Voice.say(LINES['end' + stars]);
@@ -413,6 +507,7 @@ $('#btnNext').onclick = () => {
   const nextLv = session.levels[session.lvIdx + 1];
   if (nextLv) startLevel(session.id, nextLv.key, session.onDone);
 };
+$('#btnNextQ').onclick = () => { Sfx.tap(); advanceNow(); };
 
 // 调试哈希路由：#map / #poems / #books / #garden / #lv-math / #math-tenframe10 / #math-split5
 function applyHashRoute() {

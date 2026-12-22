@@ -2,6 +2,7 @@ package com.doudou.island;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -12,26 +13,36 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.UUID;
 
 public class MainActivity extends Activity {
+    private static final String DEFAULT_LOCAL_URL = "file:///android_asset/www/index.html";
     private WebView webView;
     private TextToSpeech tts;
     private boolean ttsReady = false;
     private long lastBackAt = 0L;
+    private String entryUrl = DEFAULT_LOCAL_URL;
+    private String allowedHost = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        loadEntryConfig();
         initNativeTts();
 
         webView = new WebView(this);
@@ -42,23 +53,36 @@ public class MainActivity extends Activity {
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);              // 持久化保存 localStorage 学习进度
+        s.setDomStorageEnabled(true);              // 持久化保存 localStorage 关卡与积分进度
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);  // 配合服务端 Cache-Control 秒开且自动更新
         s.setTextZoom(100);                        // 避免平板系统字体缩放破坏界面比例
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
 
         webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+        webView.addJavascriptInterface(new AppBridge(), "AndroidApp");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                Uri uri = request.getUrl();
+                if (uri == null) return false;
+                String scheme = uri.getScheme();
+                if ("file".equals(scheme)) return false;
+                if (allowedHost != null && allowedHost.equalsIgnoreCase(uri.getHost())) return false;
+                return true;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    showOfflineRetry();
+                }
             }
         });
 
@@ -68,7 +92,53 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl("file:///android_asset/www/index.html");
+            webView.loadUrl(entryUrl);
+        }
+    }
+
+    private void loadEntryConfig() {
+        try (InputStream is = getAssets().open("server.json")) {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[1024];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            JSONObject obj = new JSONObject(bos.toString(StandardCharsets.UTF_8.name()));
+            String url = obj.optString("url", "").trim();
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                entryUrl = url;
+                allowedHost = Uri.parse(url).getHost();
+            }
+        } catch (Throwable ignored) {
+            // 无 server.json 时自动回退内置离线网页包
+            entryUrl = DEFAULT_LOCAL_URL;
+            allowedHost = null;
+        }
+    }
+
+    private void showOfflineRetry() {
+        String html = "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+            + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            + "<style>body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;"
+            + "justify-content:center;gap:18px;background:linear-gradient(#7fd3ff,#c9f0ff 55%,#fff3c4);"
+            + "font-family:sans-serif;color:#3a2f5b;text-align:center;padding:24px;}"
+            + ".icon{font-size:72px}h2{margin:0;font-size:26px}p{margin:0;font-size:17px;color:#5c4e7c}"
+            + "button{font-size:20px;font-weight:800;padding:14px 36px;border:0;border-radius:99px;"
+            + "background:#ff8a3d;color:#fff;box-shadow:0 5px 0 #d2641c;cursor:pointer}</style></head>"
+            + "<body><div class='icon'>🦊</div><h2>暂时连不上学习岛啦</h2>"
+            + "<p>请检查平板 Wi-Fi 是否连接，或稍等片刻再试</p>"
+            + "<button onclick='window.AndroidApp.reload()'>重新连接</button></body></html>";
+        webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    private class AppBridge {
+        @JavascriptInterface
+        public void reload() {
+            if (webView != null) webView.post(() -> webView.loadUrl(entryUrl));
+        }
+
+        @JavascriptInterface
+        public String getEntryUrl() {
+            return entryUrl;
         }
     }
 
@@ -121,9 +191,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stop() {
-            try {
-                if (tts != null) tts.stop();
-            } catch (Throwable ignored) {}
+            try { if (tts != null) tts.stop(); } catch (Throwable ignored) {}
         }
     }
 

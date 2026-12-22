@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#7fd3ff">
 <title>豆豆学习岛</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=3.2.0">
-<link rel="stylesheet" href="css/v3.css?v=3.2.0">
+<link rel="stylesheet" href="css/style.css?v=3.3.0">
+<link rel="stylesheet" href="css/v3.css?v=3.3.0">
 </head>
 <body>
 
@@ -57,6 +57,7 @@
   <div class="talk"><button class="buddy" id="buddy" aria-label="再听一遍">🦊</button><div class="bubble" id="bubble"></div></div>
   <div id="stage"></div>
   <div id="opts"></div>
+  <button type="button" id="btnNextQ" class="next-q-btn" hidden>下一题 ➜</button>
 </section>
 
 <!-- 结算 -->
@@ -168,6 +169,7 @@
       <label><input type="checkbox" id="pVoice"> 开启语音朗读</label>
       <label><input type="checkbox" id="pSfx"> 开启按键与鼓励音效</label>
       <label><input type="checkbox" id="pPinyin"> 古诗 / 绘本显示拼音提示</label>
+      <label><input type="checkbox" id="pAutoAdvance"> 答完题后自动进入下一题</label>
       <label><input type="checkbox" id="pKaiti"> 汉字教学切换为楷体</label>
       <label><input type="checkbox" id="pChallenge"> 开启「高手挑战营」（原大数/竖式/拼写）</label>
       <label>护眼休息提醒：
@@ -218,16 +220,16 @@
 <!-- 轻提示 Toast -->
 <div id="toast" class="toast"></div>
 
-<script src="js/v3-audio-map.js?v=3.2.0"></script>
-<script src="js/core.js?v=3.2.0"></script>
-<script src="js/store.js?v=3.2.0"></script>
-<script src="js/bank.js?v=3.2.0"></script>
-<script src="js/v3-data.js?v=3.2.0"></script>
-<script src="js/v3-extra.js?v=3.2.0"></script>
-<script src="js/engines.js?v=3.2.0"></script>
-<script src="js/poem.js?v=3.2.0"></script>
-<script src="js/storybook.js?v=3.2.0"></script>
-<script src="js/parent.js?v=3.2.0"></script>
-<script src="js/app.js?v=3.2.0"></script>
+<script src="js/v3-audio-map.js?v=3.3.0"></script>
+<script src="js/core.js?v=3.3.0"></script>
+<script src="js/store.js?v=3.3.0"></script>
+<script src="js/bank.js?v=3.3.0"></script>
+<script src="js/v3-data.js?v=3.3.0"></script>
+<script src="js/v3-extra.js?v=3.3.0"></script>
+<script src="js/engines.js?v=3.3.0"></script>
+<script src="js/poem.js?v=3.3.0"></script>
+<script src="js/storybook.js?v=3.3.0"></script>
+<script src="js/parent.js?v=3.3.0"></script>
+<script src="js/app.js?v=3.3.0"></script>
 </body>
 </html>

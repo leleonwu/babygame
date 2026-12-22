@@ -473,3 +473,39 @@ html.hide-pinyin .py { display: none !important; }
 
 .pop-in { animation: pop .35s backwards; }
 .pulse-soft { animation: pulse 1.3s ease-in-out infinite; }
+
+/* 答题后快速进入下一题按钮（右下角悬浮，不挤动题目排版） */
+.next-q-btn {
+  position: fixed; right: 3vmin; bottom: 3vmin; z-index: 30;
+  font-size: 4.2vmin; font-weight: 800; padding: 1.8vmin 4vmin; border-radius: 99px;
+  background: #48c774; color: #fff; box-shadow: 0 .9vmin 0 #2b9a52, 0 1.4vmin 3vmin rgba(0,0,0,.18);
+  animation: pop .28s backwards, pulse 1.2s ease-in-out .3s infinite;
+}
+.next-q-btn:active { transform: translateY(.5vmin); }
+.next-q-btn[hidden] { display: none !important; }
+.poem-skip-btn {
+  margin-top: 1.4vmin;
+  font-size: 3.6vmin; font-weight: 800; padding: 1.4vmin 3.4vmin; border-radius: 99px;
+  background: #48c774; color: #fff; box-shadow: 0 .7vmin 0 #2b9a52;
+  animation: pop .25s backwards;
+}
+
+/* 错题温柔回顾按钮 */
+.daily-pill.review {
+  background: #fff0f6; border-color: #ff85b3; color: #a61d52;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* 答对礼花星星飞散层（纯 CSS，流畅不卡顿） */
+.fx-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden;
+}
+.fx-dot {
+  position: fixed; font-size: 4.8vmin; line-height: 1;
+  animation: fx-fly 1s cubic-bezier(.18, .75, .32, 1) forwards;
+}
+@keyframes fx-fly {
+  0%   { opacity: 1; transform: translate(0, 0) scale(.5) rotate(0deg); }
+  25%  { opacity: 1; transform: translate(calc(var(--dx) * .35), var(--dy)) scale(1.15) rotate(calc(var(--rot) * .3)); }
+  100% { opacity: 0; transform: translate(var(--dx), 26vmin) scale(.8) rotate(var(--rot)); }
+}

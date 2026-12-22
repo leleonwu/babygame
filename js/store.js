@@ -24,6 +24,7 @@ const Store = {
       hanziTier: 150,
       kaiti: false,
       pinyin: true,
+      autoAdvance: true,
     },
   },
   _sessionSeconds: 0,
@@ -51,6 +52,7 @@ const Store = {
         hanziTier: 150,
         kaiti: false,
         pinyin: true,
+        autoAdvance: true,
       },
     }));
   },
@@ -188,6 +190,14 @@ const Store = {
     this.data.mastery[key] = rec;
     this._touchWeekly('items', 1);
     this.save();
+  },
+
+  getWeakKeys(limit = 5) {
+    return Object.entries(this.data.mastery || {})
+      .filter(([, v]) => v && (v.err || 0) >= 1 && v.lvl !== 'mastered')
+      .sort((a, b) => ((b[1].err || 0) - (b[1].ok || 0)) - ((a[1].err || 0) - (a[1].ok || 0)))
+      .slice(0, limit)
+      .map(([k]) => k);
   },
 
   markPoemDone(poemId, stars) {

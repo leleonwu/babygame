@@ -16,6 +16,8 @@ const PoemStage = {
     this.step = 0;
     this.onComplete = onComplete || null;
     this.runId++;
+    preloadImages([poem.img]);
+    Voice.preload(poem.lines.map(ln => zhClip(ln.tts || ln.text)));
     show('poemScreen');
     this.render();
   },
@@ -183,13 +185,26 @@ const PoemStage = {
       b.onclick = () => {
         if (this.runId !== my) return;
         if (ch === fb.char) {
+          if (body.querySelector('.poem-skip-btn')) return;
           body.querySelector('#poemBlank').textContent = ch;
           body.querySelector('#poemBlank').classList.add('filled');
           b.classList.add('right');
           Sfx.good();
           Store.recordMastery(`poem:${p.id}:fill`, errs === 0);
+          const skipBtn = document.createElement('button');
+          skipBtn.type = 'button';
+          skipBtn.className = 'poem-skip-btn';
+          skipBtn.textContent = '继续排句 ➜';
+          const goNext = () => {
+            if (this.runId !== my) return;
+            this.runId++;
+            Voice.stop();
+            this.renderOrderMini(p, body);
+          };
+          skipBtn.onclick = () => { Sfx.tap(); goNext(); };
+          optsBox.after(skipBtn);
           Voice.say([zhClip('答对啦！' + targetLine)]).then(() => {
-            if (this.runId === my) this.renderOrderMini(p, body);
+            if (this.runId === my) goNext();
           });
         } else {
           errs++;

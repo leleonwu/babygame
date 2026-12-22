@@ -1,5 +1,6 @@
 # 构建输出与临时产物
 android/build-direct/
+android/build-online/
 android/app/build/
 android/.gradle/
 android/app/src/main/assets/www/
