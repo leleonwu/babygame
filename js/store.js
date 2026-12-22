@@ -44,6 +44,7 @@ const Store = {
       weekly: {},
       poemsRead: {},
       booksRead: {},
+      arcade: { klotski: {}, jigsaw: {}, flip: {}, piano: {}, bubble: 0 },
       settings: {
         voice: true,
         sfx: true,
@@ -67,6 +68,7 @@ const Store = {
         this.data.settings = Object.assign(this._defaults().settings, d.settings || {});
         this.data.equipped = Object.assign(this._defaults().equipped, d.equipped || {});
         this.data.daily = Object.assign({ date: '', done: [] }, d.daily || {});
+        this.data.arcade = Object.assign({ klotski: {}, jigsaw: {}, flip: {}, piano: {}, bubble: 0 }, d.arcade || {});
         if (!Array.isArray(this.data.unlocked)) this.data.unlocked = ['scarf_blue'];
         if (!Array.isArray(this.data.equipped.garden)) this.data.equipped.garden = [];
       } else {
@@ -318,6 +320,7 @@ const Store = {
     this.data.settings = Object.assign(this._defaults().settings, payload.settings || {});
     this.data.equipped = Object.assign(this._defaults().equipped, payload.equipped || {});
     this.data.daily = Object.assign({ date: '', done: [] }, payload.daily || {});
+    this.data.arcade = Object.assign({ klotski: {}, jigsaw: {}, flip: {}, piano: {}, bubble: 0 }, payload.arcade || {});
     if (!Array.isArray(this.data.unlocked)) this.data.unlocked = ['scarf_blue'];
     if (!Array.isArray(this.data.equipped.garden)) this.data.equipped.garden = [];
     this.save();

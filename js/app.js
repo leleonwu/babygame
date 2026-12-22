@@ -27,6 +27,7 @@ function advanceNow() {
 
 function show(id) {
   if (id !== 'game') clearAutoNext();
+  if (id !== 'arcadeScreen' && typeof Arcade !== 'undefined') Arcade.stop();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 }
 const starRow = n => [0, 1, 2].map(i => `<span class="${i < n ? '' : 'off'}">⭐</span>`).join('');
@@ -476,6 +477,8 @@ $('#btnPoemClose').onclick = () => { Sfx.tap(); PoemStage.close(); showPoemShelf
 $('#btnBookClose').onclick = () => { Sfx.tap(); StoryBook.close(); showBookShelf(); };
 
 $('#btnOpenGarden').onclick = () => Garden.open();
+$('#btnOpenArcade').onclick = () => Arcade.open();
+$('#btnArcadeBack').onclick = () => Arcade.back();
 $('#btnParentGate').onclick = () => Parent.openGate();
 $('#gateCancel').onclick = () => Parent.closeGate();
 $('#gateOk').onclick = () => Parent.checkGate();
@@ -509,25 +512,27 @@ $('#btnNext').onclick = () => {
 };
 $('#btnNextQ').onclick = () => { Sfx.tap(); advanceNow(); };
 
-// 调试哈希路由：#map / #poems / #books / #garden / #lv-math / #math-tenframe10 / #math-split5
+// 调试哈希路由：#map / #poems / #books / #garden / #arcade / #arcade-klotski / #lv-math / #math-tenframe10
 function applyHashRoute() {
-  const dbg = /^#(map|poems|books|garden|lv-(\w+)|(\w+)-([\w]+))$/.exec(location.hash);
+  const dbg = /^#(map|poems|books|garden|arcade|arcade-(\w+)|lv-(\w+)|(\w+)-([\w]+))$/.exec(location.hash);
   if (!dbg) return;
   Store.isDebug = true;
   if (dbg[1] === 'map') showMap(false);
   else if (dbg[1] === 'poems') showPoemShelf();
   else if (dbg[1] === 'books') showBookShelf();
   else if (dbg[1] === 'garden') Garden.open();
-  else if (dbg[2] && GAMES[dbg[2]]) showLevels(dbg[2], false);
-  else if (dbg[3] && dbg[4]) {
-    if (dbg[3] === 'poem') {
-      const p = V3_DATA.poems.find(x => x.id === dbg[4]) || V3_DATA.poems[0];
+  else if (dbg[1] === 'arcade') Arcade.open();
+  else if (dbg[2]) Arcade.open(dbg[2]);
+  else if (dbg[3] && GAMES[dbg[3]]) showLevels(dbg[3], false);
+  else if (dbg[4] && dbg[5]) {
+    if (dbg[4] === 'poem') {
+      const p = V3_DATA.poems.find(x => x.id === dbg[5]) || V3_DATA.poems[0];
       PoemStage.open(p);
-    } else if (dbg[3] === 'book') {
-      const b = V3_DATA.books.find(x => x.id === dbg[4]) || V3_DATA.books[0];
+    } else if (dbg[4] === 'book') {
+      const b = V3_DATA.books.find(x => x.id === dbg[5]) || V3_DATA.books[0];
       StoryBook.open(b);
-    } else if (GAMES[dbg[3]]) {
-      startLevel(dbg[3], dbg[4]);
+    } else if (GAMES[dbg[4]]) {
+      startLevel(dbg[4], dbg[5]);
     }
   }
 }

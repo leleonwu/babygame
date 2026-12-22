@@ -1,26 +1,28 @@
 /* 豆豆学习岛 Service Worker（仅在 HTTPS 或 localhost 安全上下文下启用；HTTP 公网测试服务器自动走浏览器缓存头） */
 'use strict';
 
-const CACHE_SHELL = 'doudou-shell-v3.3.0';
+const CACHE_SHELL = 'doudou-shell-v3.4.0';
 const CACHE_MEDIA = 'doudou-media-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './version.json',
-  './css/style.css?v=3.3.0',
-  './css/v3.css?v=3.3.0',
-  './js/v3-audio-map.js?v=3.3.0',
-  './js/core.js?v=3.3.0',
-  './js/store.js?v=3.3.0',
-  './js/bank.js?v=3.3.0',
-  './js/v3-data.js?v=3.3.0',
-  './js/v3-extra.js?v=3.3.0',
-  './js/engines.js?v=3.3.0',
-  './js/poem.js?v=3.3.0',
-  './js/storybook.js?v=3.3.0',
-  './js/parent.js?v=3.3.0',
-  './js/app.js?v=3.3.0',
+  './css/style.css?v=3.4.0',
+  './css/v3.css?v=3.4.0',
+  './css/arcade.css?v=3.4.0',
+  './js/v3-audio-map.js?v=3.4.0',
+  './js/core.js?v=3.4.0',
+  './js/store.js?v=3.4.0',
+  './js/bank.js?v=3.4.0',
+  './js/v3-data.js?v=3.4.0',
+  './js/v3-extra.js?v=3.4.0',
+  './js/engines.js?v=3.4.0',
+  './js/poem.js?v=3.4.0',
+  './js/storybook.js?v=3.4.0',
+  './js/arcade.js?v=3.4.0',
+  './js/parent.js?v=3.4.0',
+  './js/app.js?v=3.4.0',
 ];
 
 self.addEventListener('install', event => {

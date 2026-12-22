@@ -1,0 +1,169 @@
+/* 游乐场（v3.4.0）：翻翻乐、水彩拼图、戳泡泡、彩虹小钢琴、数字/水彩华容道（1280x800 单屏无裁切） */
+
+#arcadeScreen header { min-height: 9vmin; flex: none; }
+.arc-body {
+  flex: 1; width: 100%; max-width: 165vmin; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; padding: .8vmin 0 1.4vmin;
+  overflow: hidden;
+}
+.arc-toolbar {
+  display: flex; align-items: center; justify-content: center; gap: 1vmin; flex-wrap: wrap;
+  background: rgba(255,255,255,.88); padding: .9vmin 1.8vmin; border-radius: 99px;
+  box-shadow: var(--card-shadow); flex: none;
+}
+.arc-chip {
+  background: #f4f1fb; color: #4b3a70; border: .4vmin solid transparent;
+  border-radius: 99px; padding: .55vmin 1.6vmin; font-size: 2.5vmin; font-weight: 800; white-space: nowrap;
+}
+.arc-chip.on { background: #ff8a3d; color: #fff; }
+.arc-chip.act { background: #e8f5ff; border-color: #79c4ff; color: #1968b3; }
+.arc-sep { width: .35vmin; height: 3vmin; background: #dfd8ee; }
+.arc-now { font-size: 2.7vmin; font-weight: 800; color: #6a4fa0; padding: 0 .6vmin; white-space: nowrap; }
+
+/* 菜单网格 */
+.arc-menu {
+  flex: 1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4vmin; align-content: center; padding: 1vmin;
+}
+@media (orientation: portrait) { .arc-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.arc-card {
+  background: var(--ac); color: #fff; border-radius: 4.5vmin; padding: 3vmin 1.6vmin;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7vmin;
+  box-shadow: 0 1.2vmin 0 rgba(0,0,0,.16); animation: bob-sm 3.2s ease-in-out infinite;
+}
+.arc-card:active { transform: translateY(.5vmin); }
+.arc-ic { font-size: 10vmin; line-height: 1.05; }
+.arc-nm { font-size: 4vmin; font-weight: 800; }
+.arc-sub { font-size: 2.4vmin; font-weight: 700; opacity: .95; }
+.arc-meta { background: rgba(255,255,255,.26); padding: .35vmin 1.6vmin; border-radius: 99px; font-size: 2.3vmin; font-weight: 800; }
+
+/* 顶部游乐场按钮微调 */
+.pill-chip.arcade {
+  background: #fff5e3; border-color: #ffb84d; color: #b55400;
+  box-shadow: 0 .5vmin 0 rgba(181,84,0,.15);
+}
+
+/* ---------- 翻翻乐 ---------- */
+.flip-grid {
+  flex: 1; width: 100%; max-width: 112vmin; min-height: 0;
+  display: grid; gap: 2vmin; align-content: center; justify-items: center;
+}
+.flip-card {
+  width: 100%; height: 18vmin; max-height: 22vmin; background: transparent; perspective: 700px; padding: 0;
+}
+.flip-inner {
+  position: relative; display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform .36s cubic-bezier(.3,1.2,.4,1);
+}
+.flip-card.flipped .flip-inner, .flip-card.matched .flip-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: 3.4vmin;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 .8vmin 0 rgba(0,0,0,.14); font-weight: 800;
+}
+.flip-front { background: linear-gradient(135deg, #4aa8ff, #748ffc); color: #fff; font-size: 7vmin; border: .7vmin solid #fff; }
+.flip-back { background: #fff; color: #3a2f5b; transform: rotateY(180deg); font-size: 8.4vmin; border: .7vmin solid #ffe08a; }
+.flip-back.txt { font-size: 5.4vmin; }
+.flip-card.matched .flip-back { background: #e3f9e8; border-color: #58c96b; }
+
+/* ---------- 水彩拼图 ---------- */
+.jg-layout {
+  flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 3vmin;
+}
+.jg-board {
+  height: 100%; max-height: 60vmin; aspect-ratio: 16/10;
+  display: grid; gap: .6vmin; background: #fff; padding: 1vmin; border-radius: 3vmin;
+  box-shadow: var(--card-shadow);
+}
+.jg-tile {
+  border-radius: 1.4vmin; border: .45vmin solid rgba(255,255,255,.7);
+  background-repeat: no-repeat; transition: transform .15s;
+}
+.jg-tile.sel { border-color: #ff8a3d; transform: scale(.96); box-shadow: 0 0 0 .6vmin rgba(255,138,61,.4); }
+.jg-tile.done { border-color: transparent; border-radius: .6vmin; }
+.jg-side {
+  display: flex; flex-direction: column; align-items: center; gap: 1.2vmin;
+  background: rgba(255,255,255,.9); padding: 1.8vmin; border-radius: 3vmin; box-shadow: var(--card-shadow);
+  max-width: 38vmin;
+}
+.jg-ref-title { font-size: 2.8vmin; font-weight: 800; color: #6a4fa0; }
+.jg-ref { width: 32vmin; aspect-ratio: 16/10; object-fit: cover; border-radius: 2vmin; border: .5vmin solid #fff; }
+
+/* ---------- 快乐戳泡泡 ---------- */
+.bb-target {
+  background: #ffecc7; color: #9c5200; font-size: 2.8vmin; font-weight: 800;
+  padding: .5vmin 2vmin; border-radius: 99px; white-space: nowrap;
+}
+.bb-stage {
+  position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 4vmin; overflow: hidden;
+  background: linear-gradient(#b5e8ff, #e6f9ff 65%, #d6f5d6);
+  border: .7vmin solid #fff; box-shadow: var(--card-shadow);
+}
+.bubble-pop {
+  position: absolute; bottom: -16vmin; border-radius: 50%;
+  border: .45vmin solid rgba(255,255,255,.88); box-shadow: inset 0 -.8vmin 1.6vmin rgba(0,0,0,.06), 0 .8vmin 1.8vmin rgba(0,0,0,.08);
+  font-size: 4.8vmin; font-weight: 800; color: #3a2f5b;
+  display: flex; align-items: center; justify-content: center;
+  animation: bb-rise linear forwards;
+}
+.bubble-pop.burst { transform: scale(1.45) !important; opacity: 0 !important; transition: transform .2s, opacity .2s; }
+@keyframes bb-rise {
+  0%   { transform: translateY(0) translateX(0); opacity: .96; }
+  50%  { transform: translateY(-42vmin) translateX(1.8vmin); }
+  100% { transform: translateY(-90vmin) translateX(-1.4vmin); opacity: .92; }
+}
+
+/* ---------- 彩虹小钢琴 ---------- */
+.piano-guide {
+  display: flex; flex-wrap: wrap; gap: 1vmin; justify-content: center; align-items: center;
+  background: rgba(255,255,255,.88); padding: 1.2vmin 2.4vmin; border-radius: 3vmin;
+  min-height: 8vmin; max-width: 130vmin; box-shadow: var(--card-shadow);
+}
+.pn-note {
+  width: 6.2vmin; height: 6.2vmin; border-radius: 50%; background: #f1eef8; color: #6c5e8a;
+  font-size: 3.2vmin; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+}
+.pn-note.now { background: #ff8a3d; color: #fff; transform: scale(1.18); animation: pulse .8s ease-in-out infinite; }
+.pn-note.done { background: #d4f7dc; color: #247838; }
+.piano-keys {
+  flex: 1; width: 100%; max-width: 140vmin; min-height: 0;
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.4vmin; padding: 1vmin 0;
+}
+.piano-key {
+  background: var(--kc); border-radius: 2.2vmin 2.2vmin 4vmin 4vmin; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 3vmin; gap: .6vmin; border: .6vmin solid #fff;
+  box-shadow: 0 1.2vmin 0 rgba(0,0,0,.18); transition: transform .08s;
+}
+.piano-key.press { transform: translateY(.9vmin) scale(.98); filter: brightness(1.08); }
+.piano-key.glow { box-shadow: 0 0 0 1vmin rgba(255,255,255,.85), 0 0 2.6vmin var(--kc), 0 1.2vmin 0 rgba(0,0,0,.18); animation: pulse .85s ease-in-out infinite; }
+.pk-num { font-size: 6vmin; font-weight: 800; text-shadow: 0 .3vmin 0 rgba(0,0,0,.18); }
+.pk-nm { font-size: 2.8vmin; font-weight: 800; opacity: .95; }
+
+/* ---------- 数字/水彩华容道 ---------- */
+.kl-wrap {
+  flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.2vmin;
+}
+.kl-board {
+  height: 100%; max-height: 58vmin; aspect-ratio: 1/1;
+  display: grid; gap: 1.2vmin; padding: 1.6vmin; border-radius: 4vmin;
+  background: #e6dfd5; border: .8vmin solid #fff; box-shadow: var(--card-shadow);
+}
+.kl-tile {
+  position: relative; border-radius: 2.4vmin; background: #fffdf8; color: #3a2f5b;
+  font-size: 8vmin; font-weight: 800; box-shadow: 0 .7vmin 0 rgba(58,47,91,.16);
+  border: .5vmin solid #ffd996; display: flex; align-items: center; justify-content: center;
+  transition: transform .12s, background .15s;
+}
+.kl-tile.sm { font-size: 5.2vmin; border-radius: 1.8vmin; }
+.kl-tile.ok { background: #e8fbea; border-color: #69cf7f; color: #1f6f33; }
+.kl-tile.movable { border-color: #ff9a3c; cursor: pointer; }
+.kl-tile.movable:active { transform: scale(.94); }
+.kl-tile.empty { background: rgba(255,255,255,.32); border: .45vmin dashed #c7beb2; box-shadow: none; }
+.kl-tile.pic-mode { background-repeat: no-repeat; border-color: rgba(255,255,255,.85); }
+.kl-badge {
+  position: absolute; left: .8vmin; top: .6vmin; width: 4.2vmin; height: 4.2vmin; border-radius: 50%;
+  background: rgba(255,255,255,.92); color: #3a2f5b; font-size: 2.4vmin; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
