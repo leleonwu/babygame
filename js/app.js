@@ -77,8 +77,11 @@ function getLevelsFor(id) {
   if (id === 'english') {
     const v2 = GAMES.english.levels;
     const base = [
-      ...(typeof Season !== 'undefined' && Season.active()
+      ...(typeof Season !== 'undefined' && Season.is('xmas')
         ? [{ key: 'xmasWords', name: '🎄 圣诞英语', intro: [zhClip('圣诞节到啦！我们来学几个和圣诞节有关的英语单词吧！'), enClip('Merry Christmas!')], build: () => V3_GEN.xmasWords(), badge: '圣诞' }]
+        : []),
+      ...(typeof Season !== 'undefined' && Season.is('newyear')
+        ? [{ key: 'nyWords', name: '🧧 新年英语', intro: [zhClip('新年到啦！我们来学几个和过年有关的英语单词吧！'), enClip('Happy New Year!')], build: () => V3_GEN.nyWords(), badge: '新年' }]
         : []),
       { key: 'abcOrder', name: 'ABC 字母排排队', intro: [zhClip('把字母宝宝按 ABC 顺序排进小火车吧！')], build: () => V3_GEN.abcOrder(10), badge: '新' },
       { key: 'upperLower', name: '大小写找朋友', intro: [zhClip('帮大写字母找到它的小写好朋友吧！')], build: () => V3_GEN.upperLower(10), badge: '新' },
@@ -102,6 +105,9 @@ function getLevelsFor(id) {
   if (id === 'chinese') {
     const v2 = GAMES.chinese.levels;
     const base = [
+      ...(typeof Season !== 'undefined' && Season.is('newyear')
+        ? [{ key: 'nyHanzi', name: '🏮 新年识字', intro: [zhClip('过年啦！我们来认一认和新年有关的汉字吧！')], build: () => V3_GEN.nyHanzi(), badge: '新年' }]
+        : []),
       { key: 'origins', name: '象形变变变', intro: [zhClip('拉一拉滑块，看看古代小图画怎么变成今天的汉字！')], build: () => V3_GEN.hanziOrigins(), badge: '新' },
       { key: 'radicals', name: '部首小魔法', intro: [zhClip('找一找三点水、草字头和口字旁的好朋友！')], build: () => V3_GEN.radicals(), badge: '新' },
       { key: 'pinyin1', name: '声母小火车', intro: [zhClip('听一听词语第一个声母是什么呀？')], build: () => V3_GEN.pinyin1(), badge: '新' },

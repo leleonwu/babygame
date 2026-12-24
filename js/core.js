@@ -1,7 +1,7 @@
 'use strict';
 /* 核心基础工具：随机、双模语音队列（优先本地 mp3，缺失时自动回退原生/浏览器 TTS）、WebAudio 轻音效 */
 
-const APP_VERSION = '3.6.1';
+const APP_VERSION = '3.7.0';
 const SCHEMA_VERSION = 3;
 
 const $ = (sel, el = document) => el.querySelector(sel);

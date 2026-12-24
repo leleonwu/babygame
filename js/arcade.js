@@ -124,7 +124,7 @@ const Arcade = {
     const cols = pairCount <= 3 ? 3 : 4;
     body.innerHTML = `
       <div class="arc-toolbar">
-        ${[['emoji', '🐾 动物'], ['hanzi', '🏮 汉字'], ['en', '🎈 英语'], ['math', '🍎 算式'], ...(this._flipPools.xmas ? [['xmas', '🎄 圣诞']] : [])].map(([k, lb]) =>
+        ${[['emoji', '🐾 动物'], ['hanzi', '🏮 汉字'], ['en', '🎈 英语'], ['math', '🍎 算式'], ...Object.entries(this._flipLabels || {}).filter(([k]) => this._flipPools[k])].map(([k, lb]) =>
           `<button type="button" class="arc-chip${k === theme ? ' on' : ''}" data-t="${k}">${lb}</button>`).join('')}
         <span class="arc-sep"></span>
         ${[[3, '6张入门'], [4, '8张标准'], [6, '12张挑战']].map(([n, lb]) =>

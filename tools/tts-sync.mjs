@@ -110,6 +110,8 @@ function collectClips() {
   V3_GEN.seasons();
   V3_GEN.trashSort();
   if (V3_GEN.xmasWords) V3_GEN.xmasWords();
+  if (V3_GEN.nyWords) V3_GEN.nyWords();
+  if (V3_GEN.nyHanzi) V3_GEN.nyHanzi();
 
   const radGroups = [
     { name: '三点水', mean: '和水有关', words: ['江', '河', '海', '洗'] },

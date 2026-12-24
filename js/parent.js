@@ -45,7 +45,7 @@ const Parent = {
     $('#pBedtime').value = s.bedtime || '';
     $('#pWake').value = s.wakeTime || '07:00';
     $('#pHanziTier').value = String(s.hanziTier);
-    $('#pSeason').value = s.seasonTheme || 'auto';
+    $('#pSeason').value = (s.seasonTheme === 'on' ? 'xmas' : s.seasonTheme) || 'auto';
     $('#pSessionUsed').textContent = `v${APP_VERSION} · 存档v${SCHEMA_VERSION}`;
     this._refreshTimeStatus();
     clearInterval(this._statusTimer);

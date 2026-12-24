@@ -151,7 +151,7 @@ const Store = {
   earnedStars() {
     let total = 0;
     Object.keys(this.data.best).forEach(g => { total += this.stars(g); });
-    return total;
+    return total + (Number(this.data.bonusStars) || 0);   // bonusStars：节日红包等奖励星星
   },
 
   availableStars() {

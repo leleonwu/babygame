@@ -223,6 +223,33 @@ V3_DATA.poems.push(
       { x: 76, y: 26, emoji: '🌬️', label: '花香', say: '吸一口气——哇，有淡淡的梅花香味！' },
     ],
     fillBlank: { lineIdx: 2, char: '雪', distractors: ['花', '云', '水'], tip: '遥知不是什么呀？冬天白白凉凉的。' },
+  },
+  {
+    id: 'yuanri',
+    title: '元日',
+    dynasty: '宋',
+    author: '王安石',
+    theme: '新年节日',
+    img: 'img/poem_yuanri.webp',
+    sticker: { id: 'poem_yuanri', icon: '🧨', name: '新年爆竹' },
+    funNote: '过新年啦！噼里啪啦放爆竹，暖暖的春风吹进家门，家家户户都把门上旧的春联换成新的，一起迎接新的一年！',
+    lines: [
+      { text: '爆竹声中一岁除，', pinyin: 'bào zhú shēng zhōng yí suì chú,', tts: '爆竹声中一岁除，', explain: '噼里啪啦的爆竹声里，旧的一年过去啦。' },
+      { text: '春风送暖入屠苏。', pinyin: 'chūn fēng sòng nuǎn rù tú sū.', tts: '春风送暖入屠苏。', explain: '暖暖的春风吹进家里，屋子里暖洋洋的。' },
+      { text: '千门万户曈曈日，', pinyin: 'qiān mén wàn hù tóng tóng rì,', tts: '千门万户曈曈日，', explain: '早上的太阳红红亮亮，照着千家万户。' },
+      { text: '总把新桃换旧符。', pinyin: 'zǒng bǎ xīn táo huàn jiù fú.', tts: '总把新桃换旧符。', explain: '大家都把门上旧的桃符，换成新的春联啦！' },
+    ],
+    keywords: [
+      { word: '爆竹', pinyin: 'bào zhú', explain: '过年放的鞭炮，噼里啪啦响' },
+      { word: '春风', pinyin: 'chūn fēng', explain: '春天暖暖的风' },
+      { word: '新桃', pinyin: 'xīn táo', explain: '新的桃符，就像今天贴的春联' },
+    ],
+    hotspots: [
+      { x: 47, y: 46, emoji: '🧨', label: '爆竹', say: '噼里啪啦！爆竹一响，新年就到啦。小朋友要离远一点，让大人来放哦。' },
+      { x: 54, y: 30, emoji: '☀️', label: '新年的太阳', say: '新年第一天的太阳，红红亮亮，照着每一户人家。' },
+      { x: 90, y: 50, emoji: '🚪', label: '新春联', say: '大家把旧的春联撕下来，贴上红红的新春联，真喜庆！' },
+    ],
+    fillBlank: { lineIdx: 1, char: '春', distractors: ['秋', '冬', '夏'], tip: '什么风送暖呀？新年一到，哪个季节就要来啦？' },
   }
 );
 
