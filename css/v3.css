@@ -463,6 +463,58 @@ html.hide-pinyin .py { display: none !important; }
 .backup-msg { font-size: 2.4vmin; font-weight: 700; color: #1b6b3a; min-height: 2.6vmin; }
 .rest-fox { width: 26vmin; height: 26vmin; border-radius: 50%; object-fit: cover; border: .8vmin solid #fff; }
 
+/* ---------- 使用时间管理（家长面板） ---------- */
+#parentGateModal, #parentModal { z-index: 95; }
+.p-time {
+  background: #fff8ec; border: .4vmin solid #ffe0a8; border-radius: 2.6vmin;
+  padding: 1.4vmin 1.8vmin; display: flex; flex-direction: column; gap: 1vmin;
+}
+.p-time-head { font-size: 2.6vmin; font-weight: 800; color: #9a5a00; display: flex; flex-wrap: wrap; gap: 1vmin; align-items: center; }
+.p-time-status { font-size: 2.3vmin; font-weight: 700; color: #5d4f78; background: #fff; border-radius: 99px; padding: .3vmin 1.4vmin; }
+.p-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1vmin 2vmin; font-size: 2.5vmin; font-weight: 700; }
+.p-time-grid label { display: flex; align-items: center; gap: .8vmin; white-space: nowrap; }
+.p-time-grid label.wide { grid-column: 1 / -1; }
+.p-time-grid select { font: inherit; padding: .3vmin .8vmin; border-radius: 1.4vmin; border: .4vmin solid #cbd5e1; }
+
+/* ---------- 休息 / 每日上限 / 睡觉时间 锁屏 ---------- */
+.lock-screen {
+  position: fixed; inset: 0; z-index: 85; display: none; align-items: center; justify-content: center; padding: 3vmin;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,.55) 0 .25vmin, transparent .4vmin),
+    radial-gradient(circle at 72% 14%, rgba(255,255,255,.6) 0 .3vmin, transparent .45vmin),
+    radial-gradient(circle at 86% 62%, rgba(255,255,255,.45) 0 .22vmin, transparent .38vmin),
+    radial-gradient(circle at 30% 78%, rgba(255,255,255,.5) 0 .25vmin, transparent .4vmin),
+    radial-gradient(circle at 50% 30%, #3d4c8f, #1c2350 72%);
+  user-select: none;
+}
+.lock-screen.on { display: flex; }
+.lock-card {
+  background: rgba(255,253,248,.97); border-radius: 5vmin; padding: 3vmin 5vmin; width: 100%; max-width: 88vmin;
+  display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; text-align: center;
+  box-shadow: 0 2vmin 6vmin rgba(0,0,0,.35); animation: pop .4s backwards;
+}
+.lock-fox {
+  width: 20vmin; height: 20vmin; border-radius: 50%; object-fit: cover; border: .8vmin solid #fff;
+  box-shadow: 0 .8vmin 2vmin rgba(0,0,0,.15); animation: lock-breathe 3.6s ease-in-out infinite;
+}
+@keyframes lock-breathe { 50% { transform: scale(1.04) rotate(-2deg); } }
+#lockTitle { margin: 0; font-size: 4.8vmin; color: #3a2f5b; }
+.lock-msg { margin: 0; font-size: 3vmin; font-weight: 700; color: #5d4f78; }
+.lock-clock {
+  font-size: 10.5vmin; font-weight: 800; color: #ff6b2c; letter-spacing: .4vmin; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.lock-bar { width: 70%; height: 2vmin; background: #ece6f6; border-radius: 99px; overflow: hidden; }
+.lock-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7fd3ff, #58c96b); border-radius: 99px; transition: width 1s linear; }
+.lock-tip {
+  font-size: 3.2vmin; font-weight: 800; color: #2b6cb0; background: #eef6ff;
+  border-radius: 99px; padding: .9vmin 3vmin; min-height: 5vmin;
+}
+.lock-parent {
+  margin-top: .4vmin; font-size: 2.3vmin; font-weight: 800; color: #8a7fa6; background: transparent;
+  border: .35vmin solid #d8d1e8; border-radius: 99px; padding: .5vmin 2vmin;
+}
+
 .toast {
   position: fixed; left: 50%; bottom: 4vmin; transform: translateX(-50%) translateY(20vmin);
   background: rgba(58,47,91,.94); color: #fff; border-radius: 99px;

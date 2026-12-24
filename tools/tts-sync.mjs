@@ -82,8 +82,12 @@ function collectClips() {
   for (const it of V3_DATA.shopItems) add('zh', `太好了！兑换了${it.name}！`);
 
   // 读取 app.js 中的关卡引导句
-  const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  for (const m of appSrc.matchAll(/zhClip\('([^']+)'\)/g)) add('zh', m[1]);
+  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js']) {
+    const fp = path.join(root, f);
+    if (!fs.existsSync(fp)) continue;
+    const src = fs.readFileSync(fp, 'utf8');
+    for (const m of src.matchAll(/zhClip\('([^']+)'\)/g)) add('zh', m[1]);
+  }
   [
     '欢迎来到豆豆的小花园！用收集的星星，可以兑换小礼物装扮这里哦。',
     '呼啊，小狐狸豆豆有点困啦。我们玩了好一会儿，一起看看远处的大树和蓝天，让眼睛休息一下吧！',

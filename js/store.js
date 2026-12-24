@@ -1,5 +1,5 @@
 'use strict';
-/* v3 本地存档与护眼计时：自动平滑迁移 v2（doudou-island-v2）已有星星进度 */
+/* v3 本地存档：自动平滑迁移 v2（doudou-island-v2）已有星星进度；使用时长由 js/guard.js（TimeGuard）管理 */
 
 const Store = {
   key: 'doudou-island-v3',
@@ -25,12 +25,13 @@ const Store = {
       kaiti: false,
       pinyin: true,
       autoAdvance: true,
+      breakMinutes: 10,
+      dailyMinutes: 60,
+      bedtime: '',
+      wakeTime: '07:00',
     },
+    usage: { date: '', todaySec: 0, sessionSec: 0, lastActive: 0, lockUntil: 0, lockReason: '', lockStart: 0, passUntil: 0 },
   },
-  _sessionSeconds: 0,
-  _timerId: null,
-  _onRest: null,
-  _restTriggered: false,
 
   _defaults() {
     return JSON.parse(JSON.stringify({
@@ -48,13 +49,19 @@ const Store = {
       settings: {
         voice: true,
         sfx: true,
-        restMinutes: 15,
+        restMinutes: 15,      // 每次最多连续玩（分钟），0 = 不限制
+        breakMinutes: 10,     // 每次强制休息（分钟）
+        dailyMinutes: 60,     // 每天最多玩（分钟），0 = 不限制
+        bedtime: '',          // 睡觉时间禁用起点 'HH:MM'，空 = 关闭
+        wakeTime: '07:00',    // 早上开放时间
         showChallenge: false,
         hanziTier: 150,
         kaiti: false,
         pinyin: true,
         autoAdvance: true,
       },
+      // 设备本地使用时长（不随备份导入覆盖）
+      usage: { date: '', todaySec: 0, sessionSec: 0, lastActive: 0, lockUntil: 0, lockReason: '', lockStart: 0, passUntil: 0 },
     }));
   },
 
@@ -69,8 +76,10 @@ const Store = {
         this.data.equipped = Object.assign(this._defaults().equipped, d.equipped || {});
         this.data.daily = Object.assign({ date: '', done: [] }, d.daily || {});
         this.data.arcade = Object.assign({ klotski: {}, jigsaw: {}, flip: {}, piano: {}, bubble: 0 }, d.arcade || {});
+        this.data.usage = Object.assign(this._defaults().usage, d.usage || {});
         if (!Array.isArray(this.data.unlocked)) this.data.unlocked = ['scarf_blue'];
         if (!Array.isArray(this.data.equipped.garden)) this.data.equipped.garden = [];
+        this._pruneWeekly();
       } else {
         // 兼容迁移 v2 存档
         const old = localStorage.getItem(this.oldKey);
@@ -92,6 +101,14 @@ const Store = {
       this.data = def;
     }
     this.applySettings();
+  },
+
+  /* 学习周报只保留最近 120 天，避免存档无限增长 */
+  _pruneWeekly() {
+    const d = new Date();
+    d.setDate(d.getDate() - 120);
+    const cutoff = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    Object.keys(this.data.weekly || {}).forEach(k => { if (k < cutoff) delete this.data.weekly[k]; });
   },
 
   save() {
@@ -266,32 +283,8 @@ const Store = {
     return out;
   },
 
-  /* 护眼计时器 */
-  startTimer(onRest) {
-    this._onRest = onRest;
-    if (this._timerId) clearInterval(this._timerId);
-    this._timerId = setInterval(() => {
-      if (document.hidden || this._restTriggered) return;
-      this._sessionSeconds++;
-      if (this._sessionSeconds % 30 === 0) {
-        this._touchWeekly('sec', 30);
-        this.save();
-      }
-      const limitMin = Number(this.data.settings.restMinutes) || 0;
-      if (limitMin > 0 && this._sessionSeconds >= limitMin * 60) {
-        this._restTriggered = true;
-        if (this._onRest) this._onRest();
-      }
-    }, 1000);
-  },
-
-  resetTimer() {
-    this._sessionSeconds = 0;
-    this._restTriggered = false;
-  },
-
   minutesUsed() {
-    return Math.floor(this._sessionSeconds / 60);
+    return Math.floor(((this.data.usage || {}).sessionSec || 0) / 60);
   },
 
   /* 导出 / 导入存档（供切换在线版或跨平板迁移使用） */
@@ -316,7 +309,9 @@ const Store = {
       return { ok: false, msg: '这不是有效的豆豆学习岛存档数据。' };
     }
     const def = this._defaults();
+    const keepUsage = this.data.usage;   // 使用时长属于本机，不被备份覆盖（防止导入旧存档绕过休息锁）
     this.data = Object.assign(def, payload);
+    this.data.usage = Object.assign(this._defaults().usage, keepUsage || {});
     this.data.settings = Object.assign(this._defaults().settings, payload.settings || {});
     this.data.equipped = Object.assign(this._defaults().equipped, payload.equipped || {});
     this.data.daily = Object.assign({ date: '', done: [] }, payload.daily || {});

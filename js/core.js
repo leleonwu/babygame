@@ -1,7 +1,7 @@
 'use strict';
 /* 核心基础工具：随机、双模语音队列（优先本地 mp3，缺失时自动回退原生/浏览器 TTS）、WebAudio 轻音效 */
 
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.5.0';
 const SCHEMA_VERSION = 3;
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -148,6 +148,8 @@ const Voice = {
   },
   say(items, opts = {}) {
     this.stop();
+    // 休息锁屏期间只允许守护模块（force）发声
+    if (window.__voiceBlocked && !opts.force) return Promise.resolve(false);
     if (!this.enabled) {
       const list = [].concat(items || []).filter(Boolean);
       if (opts.onStep) {

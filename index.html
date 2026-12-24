@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#7fd3ff">
 <title>豆豆学习岛</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=3.4.0">
-<link rel="stylesheet" href="css/v3.css?v=3.4.0">
-<link rel="stylesheet" href="css/arcade.css?v=3.4.0">
+<link rel="stylesheet" href="css/style.css?v=3.5.0">
+<link rel="stylesheet" href="css/v3.css?v=3.5.0">
+<link rel="stylesheet" href="css/arcade.css?v=3.5.0">
 </head>
 <body>
 
@@ -184,14 +184,6 @@
       <label><input type="checkbox" id="pAutoAdvance"> 答完题后自动进入下一题</label>
       <label><input type="checkbox" id="pKaiti"> 汉字教学切换为楷体</label>
       <label><input type="checkbox" id="pChallenge"> 开启「高手挑战营」（原大数/竖式/拼写）</label>
-      <label>护眼休息提醒：
-        <select id="pRestMin">
-          <option value="10">10 分钟</option>
-          <option value="15">15 分钟（推荐）</option>
-          <option value="20">20 分钟</option>
-          <option value="0">关闭提醒</option>
-        </select>
-      </label>
       <label>孩子熟字档位：
         <select id="pHanziTier">
           <option value="100">入门（约 100 字）</option>
@@ -199,6 +191,60 @@
           <option value="200">进阶（200 字+）</option>
         </select>
       </label>
+    </div>
+    <div class="p-time">
+      <div class="p-time-head">⏱️ 使用时间管理 <span id="pTimeStatus" class="p-time-status"></span></div>
+      <div class="p-time-grid">
+        <label>每次最多连续玩：
+          <select id="pRestMin">
+            <option value="10">10 分钟</option>
+            <option value="15">15 分钟（推荐）</option>
+            <option value="20">20 分钟</option>
+            <option value="30">30 分钟</option>
+            <option value="0">不限制</option>
+          </select>
+        </label>
+        <label>然后强制休息：
+          <select id="pBreakMin">
+            <option value="5">5 分钟</option>
+            <option value="10">10 分钟（推荐）</option>
+            <option value="15">15 分钟</option>
+            <option value="20">20 分钟</option>
+            <option value="30">30 分钟</option>
+          </select>
+        </label>
+        <label>每天最多玩：
+          <select id="pDailyMin">
+            <option value="30">30 分钟</option>
+            <option value="45">45 分钟</option>
+            <option value="60">60 分钟（推荐）</option>
+            <option value="90">90 分钟</option>
+            <option value="120">120 分钟</option>
+            <option value="0">不限制</option>
+          </select>
+        </label>
+        <label class="wide">睡觉时间禁用：
+          <select id="pBedtime">
+            <option value="">关闭</option>
+            <option value="20:00">20:00</option>
+            <option value="20:30">20:30</option>
+            <option value="21:00">21:00</option>
+            <option value="21:30">21:30</option>
+            <option value="22:00">22:00</option>
+          </select>
+          至
+          <select id="pWake">
+            <option value="06:30">06:30</option>
+            <option value="07:00">07:00</option>
+            <option value="07:30">07:30</option>
+            <option value="08:00">08:00</option>
+          </select>
+        </label>
+      </div>
+      <div class="p-backup-btns">
+        <button type="button" id="pResetTimer" class="mini-btn alt">结束休息并重新计时</button>
+        <button type="button" id="pGrantPass" class="mini-btn">临时放行 15 分钟</button>
+      </div>
     </div>
     <div class="p-backup">
       <div class="p-backup-head">💾 存档备份与迁移（换平板 / 切在线版防丢进度）</div>
@@ -213,36 +259,39 @@
       <div id="pBackupMsg" class="backup-msg"></div>
     </div>
     <div class="modal-btns">
-      <button type="button" id="pResetTimer" class="pillbtn alt">重置计时</button>
       <button type="button" id="pSave" class="pillbtn">保存并返回</button>
     </div>
   </div>
 </div>
 
-<!-- 护眼休息提醒 -->
-<div id="restModal" class="modal-mask dusk">
-  <div class="modal-card compact">
-    <img src="img/fox_mascot.webp" alt="休息一下" class="rest-fox">
-    <h3>🌙 该让眼睛休息一下啦</h3>
-    <p>豆豆有点困了～我们去看看远处的大树和蓝天，喝口水活动一下吧！</p>
-    <button type="button" id="btnRestDone" class="bigbtn alt">我休息好啦，继续玩</button>
+<!-- 使用时长锁屏：护眼休息 / 每日上限 / 睡觉时间（v3.5.0，刷新或重启也无法绕过） -->
+<div id="lockScreen" class="lock-screen" aria-live="polite">
+  <div class="lock-card">
+    <img src="img/fox_mascot.webp" alt="豆豆在休息" class="lock-fox">
+    <h3 id="lockTitle">🌙 休息一下，保护小眼睛</h3>
+    <p id="lockMsg" class="lock-msg"></p>
+    <div id="lockClock" class="lock-clock">10:00</div>
+    <div class="lock-bar"><i id="lockBar"></i></div>
+    <div id="lockTip" class="lock-tip"></div>
+    <button type="button" id="btnLockParent" class="lock-parent">🔒 家长解锁</button>
   </div>
 </div>
 
 <!-- 轻提示 Toast -->
 <div id="toast" class="toast"></div>
 
-<script src="js/v3-audio-map.js?v=3.4.0"></script>
-<script src="js/core.js?v=3.4.0"></script>
-<script src="js/store.js?v=3.4.0"></script>
-<script src="js/bank.js?v=3.4.0"></script>
-<script src="js/v3-data.js?v=3.4.0"></script>
-<script src="js/v3-extra.js?v=3.4.0"></script>
-<script src="js/engines.js?v=3.4.0"></script>
-<script src="js/poem.js?v=3.4.0"></script>
-<script src="js/storybook.js?v=3.4.0"></script>
-<script src="js/arcade.js?v=3.4.0"></script>
-<script src="js/parent.js?v=3.4.0"></script>
-<script src="js/app.js?v=3.4.0"></script>
+<script src="js/v3-audio-map.js?v=3.5.0"></script>
+<script src="js/core.js?v=3.5.0"></script>
+<script src="js/store.js?v=3.5.0"></script>
+<script src="js/bank.js?v=3.5.0"></script>
+<script src="js/v3-data.js?v=3.5.0"></script>
+<script src="js/v3-extra.js?v=3.5.0"></script>
+<script src="js/engines.js?v=3.5.0"></script>
+<script src="js/poem.js?v=3.5.0"></script>
+<script src="js/storybook.js?v=3.5.0"></script>
+<script src="js/arcade.js?v=3.5.0"></script>
+<script src="js/parent.js?v=3.5.0"></script>
+<script src="js/guard.js?v=3.5.0"></script>
+<script src="js/app.js?v=3.5.0"></script>
 </body>
 </html>

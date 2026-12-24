@@ -39,17 +39,48 @@
   },
   "poemsRead": { "yonge": 3 },
   "booksRead": { "berry_bear": 1 },
+  "arcade": { "klotski": { "3": 46 }, "jigsaw": { "poem_yonge": 2 }, "flip": {}, "piano": { "star": true }, "bubble": 120 },
   "settings": {
     "voice": true,
     "sfx": true,
     "restMinutes": 15,
+    "breakMinutes": 10,
+    "dailyMinutes": 60,
+    "bedtime": "",
+    "wakeTime": "07:00",
     "showChallenge": false,
     "hanziTier": 150,
     "kaiti": false,
-    "pinyin": true
+    "pinyin": true,
+    "autoAdvance": true
+  },
+  "usage": {
+    "date": "2026-12-24",
+    "todaySec": 1260,
+    "sessionSec": 300,
+    "lastActive": 1797999999000,
+    "lockUntil": 0,
+    "lockReason": "",
+    "lockStart": 0,
+    "passUntil": 0
   }
 }
 ```
+
+### 使用时长字段说明（v3.5.0，由 `js/guard.js` 维护）
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `settings.restMinutes` | 每次最多连续玩的分钟数，`0` = 不限制 |
+| `settings.breakMinutes` | 到点后强制休息的分钟数 |
+| `settings.dailyMinutes` | 每天累计最多玩的分钟数，`0` = 不限制 |
+| `settings.bedtime` / `wakeTime` | 睡觉禁用时段起止（`HH:MM`），`bedtime` 为空 = 关闭 |
+| `usage.todaySec` / `sessionSec` | 今日累计秒数 / 本轮连续秒数（仅页面可见且家长面板未打开时计时） |
+| `usage.lastActive` | 最后活跃时间戳；离开超过 `breakMinutes` 视为已休息，本轮清零 |
+| `usage.lockUntil` / `lockReason` / `lockStart` | 锁定截止时间戳、原因（`rest` / `daily` / `bedtime`）、开始时间；**持久化保证刷新/重启不能绕过** |
+| `usage.passUntil` | 家长「临时放行」截止时间戳，期间不触发任何锁定 |
+
+> `usage` 属于本机数据：导入备份时**保留当前设备的 `usage`，不被备份覆盖**；`weekly` 只保留最近 120 天。
 
 ## 2. 导出/导入备份包格式
 

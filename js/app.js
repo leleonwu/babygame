@@ -298,10 +298,13 @@ function sampleQuestions(pool, n) {
   return out.concat(rest).slice(0, Math.min(n, pool.length));
 }
 
-/* ---------- 错题温柔回顾（从掌握度记录匹配可重练题目） ---------- */
+/* ---------- 错题温柔回顾（从掌握度记录匹配可重练题目；结果按薄弱项签名缓存，避免每次回地图都重建全部题库） ---------- */
+const reviewCache = { sig: '', pool: [] };
 function buildReviewPool(limit = 4) {
   const weakKeys = Store.getWeakKeys(8);
   if (!weakKeys.length) return [];
+  const sig = weakKeys.join('|') + '#' + limit;
+  if (reviewCache.sig === sig) return reviewCache.pool;
   const allQs = [];
   ['math', 'chinese', 'english', 'science'].forEach(gid => {
     getLevelsFor(gid).forEach(lv => {
@@ -318,6 +321,8 @@ function buildReviewPool(limit = 4) {
       if (picked.length >= limit) break;
     }
   }
+  reviewCache.sig = sig;
+  reviewCache.pool = picked;
   return picked;
 }
 
@@ -458,7 +463,7 @@ function finish() {
 
 /* ---------- 启动与事件绑定 ---------- */
 Store.load();
-Store.startTimer(() => Parent.triggerRest());
+TimeGuard.init();
 
 $('#btnStart').onclick = () => {
   Sfx.unlock();
@@ -485,7 +490,7 @@ $('#gateOk').onclick = () => Parent.checkGate();
 $('#gateInput').onkeydown = e => { if (e.key === 'Enter') Parent.checkGate(); };
 $('#pSave').onclick = () => Parent.saveAndClose();
 $('#pResetTimer').onclick = () => Parent.resetRestTimer();
-$('#btnRestDone').onclick = () => Parent.resetRestTimer();
+$('#pGrantPass').onclick = () => Parent.grantPass();
 $('#pExportFile').onclick = () => Parent.exportFile();
 $('#pCopyCode').onclick = () => Parent.copyCode();
 $('#pImportFile').onclick = () => $('#pImportInput').click();
@@ -504,7 +509,16 @@ $('#btnLevels').onclick = () => {
   else if (session) showLevels(session.id, false);
   else showMap(false);
 };
-$('#btnAgain').onclick = () => { Sfx.tap(); startLevel(session.id, session.lv.key, session.onDone); };
+$('#btnAgain').onclick = () => {
+  Sfx.tap();
+  if (session && session.isReview) {
+    reviewCache.sig = '';               // 错题回顾：重新按最新薄弱项抽题
+    const pool = buildReviewPool(4);
+    if (pool.length) startReview(pool); else showMap(false);
+    return;
+  }
+  startLevel(session.id, session.lv.key, session.onDone);
+};
 $('#btnNext').onclick = () => {
   Sfx.tap();
   const nextLv = session.levels[session.lvIdx + 1];
@@ -539,17 +553,39 @@ function applyHashRoute() {
 window.addEventListener('hashchange', applyHashRoute);
 applyHashRoute();
 
-// 在线模式：安全上下文（HTTPS/localhost）自动注册 Service Worker 离线缓存，并温和检测新版本
+// 在线模式：安全上下文（HTTPS/localhost）自动注册 Service Worker 离线缓存；
+// 并在启动、从后台回到前台时检测新版本——处于首页/地图等空闲界面时自动刷新（APK 里孩子无需手动刷新）
 if (location.protocol === 'http:' || location.protocol === 'https:') {
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-  fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(r => (r.ok ? r.json() : null))
-    .then(v => {
-      if (v && v.webVersion && v.webVersion !== APP_VERSION) {
-        PoemStage.showToast(`发现新版本 v${v.webVersion}，刷新页面即可体验！`);
-      }
-    })
-    .catch(() => {});
+  let lastUpdateCheck = 0;
+  const IDLE_SCREENS = ['start', 'map', 'levels', 'poemShelfScreen', 'bookShelfScreen', 'gardenScreen'];
+  const checkUpdate = () => {
+    if (Date.now() - lastUpdateCheck < 10 * 60 * 1000) return;
+    lastUpdateCheck = Date.now();
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(v => {
+        if (!v || !v.webVersion || v.webVersion === APP_VERSION) return;
+        const cur = document.querySelector('.screen.on');
+        const idle = cur && IDLE_SCREENS.includes(cur.id) && !TimeGuard.isLocked();
+        let tried = '';
+        try { tried = sessionStorage.getItem('doudou-reloaded-for') || ''; } catch (e) {}
+        if (idle && tried !== v.webVersion) {
+          try { sessionStorage.setItem('doudou-reloaded-for', v.webVersion); } catch (e) {}
+          TimeGuard._flush();
+          location.reload();
+        } else if (!idle) {
+          lastUpdateCheck = 0;   // 正在玩：稍后回到空闲界面再更新
+        }
+      })
+      .catch(() => {});
+  };
+  checkUpdate();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  setInterval(() => {
+    const cur = document.querySelector('.screen.on');
+    if (lastUpdateCheck === 0 && cur && IDLE_SCREENS.includes(cur.id)) checkUpdate();
+  }, 15000);
 }

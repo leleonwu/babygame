@@ -1,8 +1,9 @@
 'use strict';
-/* 家长控制台（防误触算式门禁）、护眼休息弹窗、小狐狸花园与贴纸册 */
+/* 家长控制台（防误触算式门禁）、使用时间管理、小狐狸花园与贴纸册 */
 
 const Parent = {
   _gateAns: 0,
+  _statusTimer: 0,
 
   openGate() {
     Sfx.tap();
@@ -39,8 +40,15 @@ const Parent = {
     $('#pAutoAdvance').checked = s.autoAdvance !== false;
     $('#pChallenge').checked = !!s.showChallenge;
     $('#pRestMin').value = String(s.restMinutes);
+    $('#pBreakMin').value = String(s.breakMinutes || 10);
+    $('#pDailyMin').value = String(s.dailyMinutes || 0);
+    $('#pBedtime').value = s.bedtime || '';
+    $('#pWake').value = s.wakeTime || '07:00';
     $('#pHanziTier').value = String(s.hanziTier);
-    $('#pSessionUsed').textContent = `v${APP_VERSION} · 存档v${SCHEMA_VERSION} · 本次 ${Store.minutesUsed()} 分钟`;
+    $('#pSessionUsed').textContent = `v${APP_VERSION} · 存档v${SCHEMA_VERSION}`;
+    this._refreshTimeStatus();
+    clearInterval(this._statusTimer);
+    this._statusTimer = setInterval(() => this._refreshTimeStatus(), 1000);
     const msgEl = $('#pBackupMsg');
     if (msgEl) msgEl.textContent = '';
     const box = $('#pBackupText');
@@ -79,6 +87,11 @@ const Parent = {
     return k;
   },
 
+  _refreshTimeStatus() {
+    const el = $('#pTimeStatus');
+    if (el && typeof TimeGuard !== 'undefined') el.textContent = TimeGuard.statusText();
+  },
+
   saveAndClose() {
     const s = Store.data.settings;
     s.voice = $('#pVoice').checked;
@@ -88,18 +101,31 @@ const Parent = {
     s.autoAdvance = $('#pAutoAdvance').checked;
     s.showChallenge = $('#pChallenge').checked;
     s.restMinutes = Number($('#pRestMin').value);
+    s.breakMinutes = Number($('#pBreakMin').value) || 10;
+    s.dailyMinutes = Number($('#pDailyMin').value);
+    s.bedtime = $('#pBedtime').value;
+    s.wakeTime = $('#pWake').value || '07:00';
     s.hanziTier = Number($('#pHanziTier').value);
     Store.save();
     Store.applySettings();
+    clearInterval(this._statusTimer);
     $('#parentModal').classList.remove('on');
     if ($('#map').classList.contains('on')) showMap(false);
     Sfx.tap();
+    TimeGuard.onSettingsChanged();
   },
 
   resetRestTimer() {
-    Store.resetTimer();
-    $('#pSessionUsed').textContent = `v${APP_VERSION} · 存档v${SCHEMA_VERSION} · 本次 0 分钟`;
-    $('#restModal').classList.remove('on');
+    TimeGuard.parentResetSession();
+    this._refreshTimeStatus();
+    PoemStage.showToast('已结束休息，本轮计时重新开始');
+    Sfx.tap();
+  },
+
+  grantPass() {
+    TimeGuard.parentGrantPass(15);
+    this._refreshTimeStatus();
+    PoemStage.showToast('已临时放行 15 分钟');
     Sfx.tap();
   },
 
@@ -173,13 +199,6 @@ const Parent = {
     };
     reader.onerror = () => { $('#pBackupMsg').textContent = '读取文件失败，请重试。'; };
     reader.readAsText(file, 'utf-8');
-  },
-
-  triggerRest() {
-    Voice.stop();
-    Sfx.yawn();
-    $('#restModal').classList.add('on');
-    Voice.say([zhClip('呼啊，小狐狸豆豆有点困啦。我们玩了好一会儿，一起看看远处的大树和蓝天，让眼睛休息一下吧！')]);
   },
 };
 
