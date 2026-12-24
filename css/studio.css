@@ -1,0 +1,94 @@
+/* 🎨 创作角（v3.8.0）：涂色本、魔法画板、我的画廊。复用 arcade.css 的 .arc-body / .arc-menu / .arc-chip */
+
+#studioScreen header { min-height: 9vmin; flex: none; }
+.pill-chip.studio { background: #eef7ff; border-color: #74c0fc; color: #1864ab; box-shadow: 0 .5vmin 0 rgba(24,100,171,.15); }
+#map .hdr-right { gap: 1.2vmin; }
+#map .pill-chip { font-size: 3vmin; padding: .8vmin 1.8vmin; }
+
+/* 调色盘 */
+.palette { display: flex; flex-wrap: wrap; gap: 1vmin; justify-content: center; }
+.pal-dot {
+  width: 6.4vmin; height: 6.4vmin; border-radius: 50%; background: var(--pc); padding: 0;
+  border: .5vmin solid #fff; box-shadow: 0 .5vmin 0 rgba(0,0,0,.15); font-size: 3.4vmin; line-height: 1;
+}
+.pal-dot.white { border-color: #dee2e6; }
+.pal-dot.on { transform: scale(1.18); box-shadow: 0 0 0 .6vmin #3a2f5b, 0 .5vmin 0 rgba(0,0,0,.15); }
+.cb-tools { display: flex; flex-wrap: wrap; gap: 1vmin; justify-content: center; }
+
+/* 涂色本：画册列表 */
+.cb-list {
+  flex: 1; width: 100%; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2vmin; align-content: start; padding: 1vmin;
+}
+.cb-card {
+  background: #fff; border-radius: 3.4vmin; padding: 1.4vmin; display: flex; flex-direction: column; align-items: center; gap: .6vmin;
+  box-shadow: var(--card-shadow); border: .5vmin solid #fff;
+}
+.cb-card:active { transform: translateY(.4vmin); }
+.cb-nm { font-size: 2.8vmin; font-weight: 800; color: #3a2f5b; }
+
+/* 线稿 */
+.cb-svg { display: block; width: 100%; height: auto; }
+.cb-svg .r { fill: #fff; stroke: #3a2f5b; stroke-width: 2.6; stroke-linejoin: round; cursor: pointer; transition: fill .15s; }
+.cb-svg .ln { fill: none; stroke: #3a2f5b; stroke-width: 2.6; stroke-linecap: round; }
+.cb-svg.mini .r, .cb-svg.mini .ln { stroke-width: 3.2; }
+
+/* 涂色本：涂色页 */
+.cb-paint { flex: 1; width: 100%; min-height: 0; display: flex; gap: 2.4vmin; align-items: center; }
+.cb-stage {
+  flex: 1.5; height: 100%; min-width: 0; display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 4vmin; border: .7vmin solid #fff; box-shadow: var(--card-shadow); padding: 1.4vmin;
+}
+.cb-stage .cb-svg { width: auto; height: 100%; max-width: 100%; touch-action: manipulation; }
+.cb-side {
+  flex: 1; display: flex; flex-direction: column; gap: 2vmin; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.88); border-radius: 4vmin; padding: 2vmin; box-shadow: var(--card-shadow);
+}
+.cb-side .palette { max-width: 44vmin; }
+.cb-side .pal-dot { width: 7.6vmin; height: 7.6vmin; }
+
+/* 魔法画板 */
+.draw-tools {
+  position: relative; z-index: 3;
+  width: 100%; display: flex; flex-direction: column; gap: .9vmin; align-items: center; flex: none;
+  background: rgba(255,255,255,.88); border-radius: 3vmin; padding: 1vmin 1.6vmin; box-shadow: var(--card-shadow);
+}
+.draw-tools .pal-dot { width: 5.4vmin; height: 5.4vmin; }
+/* 印章行浮在画板上方，不挤压画板尺寸 */
+.stamp-row {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: .8vmin;
+  display: flex; gap: 1vmin; flex-wrap: nowrap; justify-content: center;
+  background: rgba(255,255,255,.96); border-radius: 99px; padding: .6vmin 1.6vmin; box-shadow: 0 .8vmin 1.6vmin rgba(0,0,0,.15);
+}
+.stamp-row[hidden] { display: none; }
+.stamp-btn { font-size: 4.6vmin; line-height: 1; background: #f8f9fa; border-radius: 2vmin; padding: .5vmin 1vmin; border: .4vmin solid transparent; }
+.stamp-btn.on { border-color: #ff8a3d; background: #fff4e6; }
+.draw-wrap {
+  position: relative; flex: 1; width: 100%; min-height: 0; border-radius: 3.4vmin; overflow: hidden;
+  border: .7vmin solid #fff; box-shadow: var(--card-shadow); background: #fff;
+}
+.draw-wrap canvas { display: block; touch-action: none; }
+.draw-wrap.mirror::before, .draw-wrap.mirror::after {
+  content: ''; position: absolute; pointer-events: none; background: rgba(116,192,252,.35);
+}
+.draw-wrap.mirror::before { left: 50%; top: 0; bottom: 0; width: .3vmin; }
+.draw-wrap.mirror::after { top: 50%; left: 0; right: 0; height: .3vmin; }
+
+/* 画廊 */
+.gal-grid {
+  flex: 1; width: 100%; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2vmin; align-content: start; padding: 1vmin;
+}
+.gal-card {
+  background: #fff; border-radius: 3vmin; padding: 1vmin; display: flex; flex-direction: column; gap: .6vmin; align-items: center;
+  box-shadow: var(--card-shadow);
+}
+.gal-card img, .gal-card svg { width: 100%; aspect-ratio: 5/4; object-fit: contain; background: #fff; border-radius: 1.6vmin; }
+.gal-date { font-size: 2.2vmin; font-weight: 700; color: #7a6b94; }
+.gal-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vmin; text-align: center; }
+.gal-view { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
+.gal-big {
+  flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+  background: #fff; border-radius: 4vmin; border: .7vmin solid #fff; box-shadow: var(--card-shadow); padding: 1.4vmin;
+}
+.gal-big img, .gal-big svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; }

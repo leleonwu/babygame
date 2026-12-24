@@ -82,7 +82,7 @@ function collectClips() {
   for (const it of V3_DATA.shopItems) add('zh', `太好了！兑换了${it.name}！`);
 
   // 读取 app.js 中的关卡引导句
-  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js', 'js/season.js']) {
+  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js', 'js/season.js', 'js/arcade2.js', 'js/studio.js']) {
     const fp = path.join(root, f);
     if (!fs.existsSync(fp)) continue;
     const src = fs.readFileSync(fp, 'utf8');

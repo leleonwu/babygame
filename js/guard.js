@@ -20,7 +20,7 @@ const GUARD_LINES = {
 
 const TimeGuard = {
   GRACE_MS: 120000,
-  BUSY_SCREENS: ['game', 'poemScreen', 'bookScreen', 'arcadeScreen'],
+  BUSY_SCREENS: ['game', 'poemScreen', 'bookScreen', 'arcadeScreen', 'studioScreen'],
   TIPS: [
     '👀 看看窗外远处的绿树和蓝天',
     '💧 去喝几口温开水',

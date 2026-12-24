@@ -117,7 +117,7 @@ Object.assign(V3_GEN, {
 });
 
 const Season = {
-  QUIET_SCREENS: ['game', 'poemScreen', 'bookScreen', 'arcadeScreen'],
+  QUIET_SCREENS: ['game', 'poemScreen', 'bookScreen', 'arcadeScreen', 'studioScreen'],
   ART: {
     xmas: { id: 'xmas_fox', title: '《圣诞快乐》', img: 'img/xmas_fox.webp' },
     newyear: { id: 'ny_fox', title: '《新年快乐》', img: 'img/ny_fox.webp' },

@@ -15,7 +15,7 @@ const Arcade = {
     Sfx.tap();
     this.stop();
     show('arcadeScreen');
-    if (sub && ['flip', 'jigsaw', 'bubble', 'piano', 'klotski'].includes(sub)) {
+    if (sub && ['flip', 'jigsaw', 'bubble', 'piano', 'klotski', 'mole', 'catch', 'shadow', 'dots'].includes(sub)) {
       this.openGame(sub);
     } else {
       this.renderMenu();
@@ -32,6 +32,7 @@ const Arcade = {
   stop() {
     this._bubbleActive = false;
     if (this._bubbleTimer) { clearInterval(this._bubbleTimer); this._bubbleTimer = 0; }
+    if (typeof this._stop2 === 'function') this._stop2();
     Voice.stop();
   },
 
@@ -65,8 +66,12 @@ const Arcade = {
       { id: 'jigsaw', icon: '🧩', name: '水彩画拼图', sub: '复用全部古诗与绘本美图', meta: `已拼好 ${jigCnt} 幅`, color: '#8d7bd8' },
       { id: 'bubble', icon: '🫧', name: '快乐戳泡泡', sub: '自由解压 / 数字 / 字母', meta: `已戳 ${st.bubble || 0} 个`, color: '#4cc38a' },
       { id: 'piano', icon: '🎹', name: '彩虹小钢琴', sub: '自由弹奏 + 亮灯跟弹儿歌', meta: `已弹会 ${pianoCnt} 首`, color: '#f26d9e' },
+      { id: 'mole', icon: '🐹', name: '温柔打地鼠', sub: '点一点冒头的小动物', meta: st.mole ? `最多抓到 ${st.mole} 只` : '新游戏', color: '#a0743c' },
+      { id: 'catch', icon: '🧺', name: '接水果', sub: '左右拖动小篮子', meta: st.catch ? `最多接到 ${st.catch} 个` : '新游戏', color: '#e8590c' },
+      { id: 'shadow', icon: '👤', name: '影子配对', sub: '把小动物送回影子里', meta: st.shadow ? `已完成 ${st.shadow} 轮` : '新游戏', color: '#5c7cfa' },
+      { id: 'dots', icon: '✏️', name: '连点成画', sub: '按 1、2、3 连出图案', meta: `已画出 ${Object.keys(st.dots || {}).length} 幅`, color: '#12b886' },
     ];
-    body.innerHTML = `<div class="arc-menu">${items.map(it => `
+    body.innerHTML = `<div class="arc-menu${items.length > 6 ? ' many' : ''}">${items.map(it => `
       <button type="button" class="arc-card" data-g="${it.id}" style="--ac:${it.color}">
         <span class="arc-ic">${it.icon}</span>
         <span class="arc-nm">${it.name}</span>
@@ -87,6 +92,10 @@ const Arcade = {
     else if (id === 'bubble') this.startBubble('free');
     else if (id === 'piano') this.startPiano('star');
     else if (id === 'klotski') this.startKlotski(3, 'num');
+    else if (id === 'mole') this.startMole();
+    else if (id === 'catch') this.startCatch();
+    else if (id === 'shadow') this.startShadow(3);
+    else if (id === 'dots') this.startDots(0);
   },
 
   /* ================================================================ 1. 翻翻乐配对 */
