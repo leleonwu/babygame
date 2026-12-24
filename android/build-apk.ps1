@@ -10,7 +10,7 @@ $root    = Split-Path -Parent $proj
 $appMain = Join-Path $proj 'app\src\main'
 $build   = Join-Path $proj 'build-direct'
 $ks      = Join-Path $proj 'doudou.jks'
-$apkDst  = Join-Path $root '豆豆学习岛.apk'
+$apkDst  = Join-Path $root '垚垚学习岛.apk'
 
 $env:JAVA_HOME = 'D:\Android\tools\jdk\jdk-17'
 $env:Path = "$jdk;$bt;$env:Path"

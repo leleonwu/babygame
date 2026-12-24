@@ -255,7 +255,7 @@ public class MainActivity extends Activity {
             super.onBackPressed();
         } else {
             lastBackAt = now;
-            Toast.makeText(this, "再按一次退出豆豆学习岛", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "再按一次退出垚垚学习岛", Toast.LENGTH_SHORT).show();
         }
     }
 

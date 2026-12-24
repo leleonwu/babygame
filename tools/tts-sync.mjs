@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 豆豆学习岛 v3 离线语音增量合成工具
+ * 垚垚学习岛 v3 离线语音增量合成工具
  *
  * 使用方法（推荐在 tools/ 下临时安装 msedge-tts，不会污染主项目）：
  *   cd tools && npm install --no-save msedge-tts && cd ..

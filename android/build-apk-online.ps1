@@ -20,7 +20,7 @@ $root    = Split-Path -Parent $proj
 $appMain = Join-Path $proj 'app\src\main'
 $build   = Join-Path $proj 'build-online'
 $ksPropsPath = Join-Path $proj 'keystore.properties'
-$apkDst  = Join-Path $root '豆豆学习岛-在线版.apk'
+$apkDst  = Join-Path $root '垚垚学习岛-在线版.apk'
 
 $env:JAVA_HOME = 'D:\Android\tools\jdk\jdk-17'
 $env:Path = "$jdk;$bt;$env:Path"
@@ -47,7 +47,7 @@ Set-Content -Path $manifestPath -Encoding UTF8 -Value @'
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="豆豆学习岛"
+        android:label="垚垚学习岛"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
@@ -81,8 +81,8 @@ Write-Host '[2/5] aapt2 link...'
     --manifest $manifestPath `
     --min-sdk-version 23 `
     --target-sdk-version 34 `
-    --version-code 5 `
-    --version-name 4.0.0 `
+    --version-code 6 `
+    --version-name 4.1.0 `
     --java "$build\gen" `
     -o "$build\unsigned.apk" `
     "$build\res.zip"

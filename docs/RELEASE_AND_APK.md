@@ -29,9 +29,9 @@
    ```powershell
    powershell -ExecutionPolicy Bypass -File android\build-apk.ps1
    ```
-4. 脚本完成后自动输出 `豆豆学习岛.apk`，运行以下校验确认：
-   - `apksigner verify --verbose 豆豆学习岛.apk` → v1 / v2 / v3 全部 `true`
-   - `zipalign -c 4 豆豆学习岛.apk` → exit `0`
+4. 脚本完成后自动输出 `垚垚学习岛.apk`，运行以下校验确认：
+   - `apksigner verify --verbose 垚垚学习岛.apk` → v1 / v2 / v3 全部 `true`
+   - `zipalign -c 4 垚垚学习岛.apk` → exit `0`
    - zip 内无反斜杠路径（`\` 数量为 `0`），无 `tools/` 混入。
 5. 传至安卓平板直接**覆盖安装**即可（不要卸载旧版，避免丢失本地进度）。
 

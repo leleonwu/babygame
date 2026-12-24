@@ -308,7 +308,7 @@ const Store = {
     }
     const payload = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
     if (!payload || typeof payload !== 'object' || (!payload.best && !payload.settings && !payload.stickers)) {
-      return { ok: false, msg: '这不是有效的豆豆学习岛存档数据。' };
+      return { ok: false, msg: '这不是有效的垚垚学习岛存档数据。' };
     }
     const def = this._defaults();
     const keepUsage = this.data.usage;   // 使用时长属于本机，不被备份覆盖（防止导入旧存档绕过休息锁）

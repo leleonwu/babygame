@@ -1,4 +1,4 @@
-# 豆豆学习岛 Nginx 配置示例（使用非 80/443 自定义端口，如 8088）
+# 垚垚学习岛 Nginx 配置示例（使用非 80/443 自定义端口，如 8088）
 # 放到 /etc/nginx/conf.d/babygame.conf 后执行 nginx -t && nginx -s reload
 # 记得在云服务器安全组 / 防火墙放行 TCP 8088 端口！
 
