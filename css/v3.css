@@ -90,8 +90,11 @@ html.hide-pinyin .py { display: none !important; }
 #islands.islands-v3 .island .lv { font-size: 2.6vmin; }
 @keyframes bob-sm { 50% { transform: translateY(-.7vmin); } }
 
-/* 关卡角标与多关滚动适配 */
-#levelGrid { align-content: start !important; gap: 2.2vmin !important; }
+/* 关卡角标与多关滚动适配（列宽固定，长关卡名自动换行，避免横向溢出） */
+#levelGrid { align-content: start !important; gap: 2.2vmin !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; overflow-x: hidden; }
+@media (orientation: portrait) { #levelGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+#levelGrid .level .nm { white-space: normal; text-align: center; line-height: 1.25; overflow-wrap: anywhere; padding: 0 .6vmin; }
+#game .talk { margin-top: .8vmin; }
 .level { position: relative; }
 .lv-badge {
   position: absolute; top: 1vmin; right: 1vmin;

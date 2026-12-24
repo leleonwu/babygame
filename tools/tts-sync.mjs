@@ -50,7 +50,7 @@ function collectClips() {
     Audio: function () {}, window: {}, __add: add,
   };
   vm.createContext(ctx);
-  for (const f of ['js/core.js', 'js/store.js', 'js/bank.js', 'js/v3-data.js', 'js/v3-extra.js']) {
+  for (const f of ['js/core.js', 'js/store.js', 'js/bank.js', 'js/v3-data.js', 'js/v3-extra.js', 'js/season.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   vm.runInContext(`
@@ -82,11 +82,11 @@ function collectClips() {
   for (const it of V3_DATA.shopItems) add('zh', `太好了！兑换了${it.name}！`);
 
   // 读取 app.js 中的关卡引导句
-  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js']) {
+  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js', 'js/season.js']) {
     const fp = path.join(root, f);
     if (!fs.existsSync(fp)) continue;
     const src = fs.readFileSync(fp, 'utf8');
-    for (const m of src.matchAll(/zhClip\('([^']+)'\)/g)) add('zh', m[1]);
+    for (const m of src.matchAll(/(zh|en)Clip\('([^']+)'\)/g)) add(m[1], m[2]);
   }
   [
     '欢迎来到豆豆的小花园！用收集的星星，可以兑换小礼物装扮这里哦。',
@@ -109,6 +109,7 @@ function collectClips() {
   V3_GEN.bodyAndFeel();
   V3_GEN.seasons();
   V3_GEN.trashSort();
+  if (V3_GEN.xmasWords) V3_GEN.xmasWords();
 
   const radGroups = [
     { name: '三点水', mean: '和水有关', words: ['江', '河', '海', '洗'] },

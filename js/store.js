@@ -59,7 +59,9 @@ const Store = {
         kaiti: false,
         pinyin: true,
         autoAdvance: true,
+        seasonTheme: 'auto',  // 节日装扮：auto / on / off
       },
+      events: {},             // 节日活动领取记录，如 { xmas2026: '2026-12-24' }
       // 设备本地使用时长（不随备份导入覆盖）
       usage: { date: '', todaySec: 0, sessionSec: 0, lastActive: 0, lockUntil: 0, lockReason: '', lockStart: 0, passUntil: 0 },
     }));

@@ -45,6 +45,7 @@ const Parent = {
     $('#pBedtime').value = s.bedtime || '';
     $('#pWake').value = s.wakeTime || '07:00';
     $('#pHanziTier').value = String(s.hanziTier);
+    $('#pSeason').value = s.seasonTheme || 'auto';
     $('#pSessionUsed').textContent = `v${APP_VERSION} · 存档v${SCHEMA_VERSION}`;
     this._refreshTimeStatus();
     clearInterval(this._statusTimer);
@@ -106,8 +107,10 @@ const Parent = {
     s.bedtime = $('#pBedtime').value;
     s.wakeTime = $('#pWake').value || '07:00';
     s.hanziTier = Number($('#pHanziTier').value);
+    s.seasonTheme = $('#pSeason').value || 'auto';
     Store.save();
     Store.applySettings();
+    if (typeof Season !== 'undefined') Season.apply();
     clearInterval(this._statusTimer);
     $('#parentModal').classList.remove('on');
     if ($('#map').classList.contains('on')) showMap(false);
@@ -219,7 +222,9 @@ const Garden = {
 
     // 预览小狐狸戴帽子 + 花园摆设
     const hatItem = V3_DATA.shopItems.find(x => x.id === Store.data.equipped.hat);
-    $('#foxHatSlot').textContent = hatItem ? hatItem.icon : '';
+    const slot = $('#foxHatSlot');
+    if (hatItem && hatItem.id === 'hat_santa') slot.innerHTML = '<span class="santa-hat"><i></i></span>';
+    else slot.textContent = hatItem ? hatItem.icon : '';
     const gBox = $('#gardenProps');
     gBox.innerHTML = '';
     (Store.data.equipped.garden || []).forEach(id => {

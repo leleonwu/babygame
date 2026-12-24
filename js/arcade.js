@@ -124,7 +124,7 @@ const Arcade = {
     const cols = pairCount <= 3 ? 3 : 4;
     body.innerHTML = `
       <div class="arc-toolbar">
-        ${[['emoji', '🐾 动物'], ['hanzi', '🏮 汉字'], ['en', '🎈 英语'], ['math', '🍎 算式']].map(([k, lb]) =>
+        ${[['emoji', '🐾 动物'], ['hanzi', '🏮 汉字'], ['en', '🎈 英语'], ['math', '🍎 算式'], ...(this._flipPools.xmas ? [['xmas', '🎄 圣诞']] : [])].map(([k, lb]) =>
           `<button type="button" class="arc-chip${k === theme ? ' on' : ''}" data-t="${k}">${lb}</button>`).join('')}
         <span class="arc-sep"></span>
         ${[[3, '6张入门'], [4, '8张标准'], [6, '12张挑战']].map(([n, lb]) =>
@@ -189,6 +189,7 @@ const Arcade = {
   /* ================================================================ 2. 水彩插画拼图 */
   _jigsawArtList() {
     return [
+      ...(this._extraArt || []),
       ...V3_DATA.poems.map(p => ({ id: 'poem_' + p.id, title: `《${p.title}》`, img: p.img })),
       ...V3_DATA.books.map(b => ({ id: 'book_' + b.id, title: `《${b.title}》`, img: b.cover })),
     ];
@@ -310,7 +311,7 @@ const Arcade = {
       let label = '';
       if (subMode === 'num') label = isTarget ? target : pick(numPool);
       else if (subMode === 'abc') label = isTarget ? target : pick(abcPool);
-      else label = pick(['⭐', '🌸', '🍓', '🐱', '🎵', '💎', '🦋', '']);
+      else label = pick(this._bubbleIcons || ['⭐', '🌸', '🍓', '🐱', '🎵', '💎', '🦋', '']);
 
       const b = document.createElement('button');
       b.type = 'button';

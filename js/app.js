@@ -29,6 +29,7 @@ function show(id) {
   if (id !== 'game') clearAutoNext();
   if (id !== 'arcadeScreen' && typeof Arcade !== 'undefined') Arcade.stop();
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (typeof Season !== 'undefined') Season.onScreen(id);
 }
 const starRow = n => [0, 1, 2].map(i => `<span class="${i < n ? '' : 'off'}">⭐</span>`).join('');
 
@@ -76,6 +77,9 @@ function getLevelsFor(id) {
   if (id === 'english') {
     const v2 = GAMES.english.levels;
     const base = [
+      ...(typeof Season !== 'undefined' && Season.active()
+        ? [{ key: 'xmasWords', name: '🎄 圣诞英语', intro: [zhClip('圣诞节到啦！我们来学几个和圣诞节有关的英语单词吧！'), enClip('Merry Christmas!')], build: () => V3_GEN.xmasWords(), badge: '圣诞' }]
+        : []),
       { key: 'abcOrder', name: 'ABC 字母排排队', intro: [zhClip('把字母宝宝按 ABC 顺序排进小火车吧！')], build: () => V3_GEN.abcOrder(10), badge: '新' },
       { key: 'upperLower', name: '大小写找朋友', intro: [zhClip('帮大写字母找到它的小写好朋友吧！')], build: () => V3_GEN.upperLower(10), badge: '新' },
       { key: 'phonics', name: '字母首音 Phonics', intro: [zhClip('听一听字母的声音，找找哪一个单词是它开头的！')], build: () => V3_GEN.phonics(12), badge: '新' },
@@ -464,12 +468,14 @@ function finish() {
 /* ---------- 启动与事件绑定 ---------- */
 Store.load();
 TimeGuard.init();
+Season.init();
 
 $('#btnStart').onclick = () => {
   Sfx.unlock();
   Sfx.tap();
   showMap(false);
-  Voice.say([zhClip('你好呀！我是小狐狸豆豆，欢迎来到学习岛！你可以先做今日小探险，也可以挑一座小岛玩。')]);
+  Voice.say(Season.greeting() || [zhClip('你好呀！我是小狐狸豆豆，欢迎来到学习岛！你可以先做今日小探险，也可以挑一座小岛玩。')]);
+  Season.maybeShowGift();
 };
 $('#mapBuddy').onclick = () => Voice.say(LINES.map);
 $('#buddy').onclick = () => { if (session && !session.locked) Voice.say(session.cur.say || []); };

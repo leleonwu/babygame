@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#7fd3ff">
 <title>豆豆学习岛</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/style.css?v=3.5.0">
-<link rel="stylesheet" href="css/v3.css?v=3.5.0">
-<link rel="stylesheet" href="css/arcade.css?v=3.5.0">
+<link rel="stylesheet" href="css/style.css?v=3.6.0">
+<link rel="stylesheet" href="css/v3.css?v=3.6.0">
+<link rel="stylesheet" href="css/arcade.css?v=3.6.0">
+<link rel="stylesheet" href="css/season.css?v=3.6.0">
 </head>
 <body>
 
@@ -20,6 +21,7 @@
     <img src="img/fox_mascot.webp" alt="小狐狸豆豆" class="hero-fox">
   </div>
   <h1>豆豆学习岛</h1>
+  <div class="xmas-banner">🎄 Merry Christmas · 圣诞快乐 🎁</div>
   <p class="hero-sub">玩中学加减 · 读古诗 · 翻水彩绘本 · 识字与英语</p>
   <button id="btnStart" class="bigbtn">▶ 开始冒险</button>
 </section>
@@ -184,6 +186,13 @@
       <label><input type="checkbox" id="pAutoAdvance"> 答完题后自动进入下一题</label>
       <label><input type="checkbox" id="pKaiti"> 汉字教学切换为楷体</label>
       <label><input type="checkbox" id="pChallenge"> 开启「高手挑战营」（原大数/竖式/拼写）</label>
+      <label>节日装扮：
+        <select id="pSeason">
+          <option value="auto">自动（圣诞→元旦期间）</option>
+          <option value="on">一直开启</option>
+          <option value="off">关闭</option>
+        </select>
+      </label>
       <label>孩子熟字档位：
         <select id="pHanziTier">
           <option value="100">入门（约 100 字）</option>
@@ -277,21 +286,35 @@
   </div>
 </div>
 
+<!-- 圣诞礼物（每年一次） -->
+<div id="giftModal" class="modal-mask">
+  <div class="modal-card compact gift-card">
+    <button type="button" id="giftBox" class="gift-box" aria-label="打开礼物">🎁</button>
+    <h3 id="giftTitle">🎄 豆豆的圣诞礼物</h3>
+    <p id="giftMsg">点一点礼物盒，打开看看吧！</p>
+    <div class="modal-btns" id="giftBtns" hidden>
+      <button type="button" id="giftGarden" class="pillbtn alt">🌸 去小花园看看</button>
+      <button type="button" id="giftOk" class="pillbtn">太棒啦</button>
+    </div>
+  </div>
+</div>
+
 <!-- 轻提示 Toast -->
 <div id="toast" class="toast"></div>
 
-<script src="js/v3-audio-map.js?v=3.5.0"></script>
-<script src="js/core.js?v=3.5.0"></script>
-<script src="js/store.js?v=3.5.0"></script>
-<script src="js/bank.js?v=3.5.0"></script>
-<script src="js/v3-data.js?v=3.5.0"></script>
-<script src="js/v3-extra.js?v=3.5.0"></script>
-<script src="js/engines.js?v=3.5.0"></script>
-<script src="js/poem.js?v=3.5.0"></script>
-<script src="js/storybook.js?v=3.5.0"></script>
-<script src="js/arcade.js?v=3.5.0"></script>
-<script src="js/parent.js?v=3.5.0"></script>
-<script src="js/guard.js?v=3.5.0"></script>
-<script src="js/app.js?v=3.5.0"></script>
+<script src="js/v3-audio-map.js?v=3.6.0"></script>
+<script src="js/core.js?v=3.6.0"></script>
+<script src="js/store.js?v=3.6.0"></script>
+<script src="js/bank.js?v=3.6.0"></script>
+<script src="js/v3-data.js?v=3.6.0"></script>
+<script src="js/v3-extra.js?v=3.6.0"></script>
+<script src="js/engines.js?v=3.6.0"></script>
+<script src="js/poem.js?v=3.6.0"></script>
+<script src="js/storybook.js?v=3.6.0"></script>
+<script src="js/arcade.js?v=3.6.0"></script>
+<script src="js/parent.js?v=3.6.0"></script>
+<script src="js/season.js?v=3.6.0"></script>
+<script src="js/guard.js?v=3.6.0"></script>
+<script src="js/app.js?v=3.6.0"></script>
 </body>
 </html>

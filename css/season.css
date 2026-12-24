@@ -1,0 +1,92 @@
+/* 节日装扮：圣诞节（v3.6.0）。只在 html.season-xmas 时生效，节日结束自动隐藏 */
+
+.xmas-banner { display: none; }
+html.season-xmas .xmas-banner {
+  display: inline-block; margin-top: -2vmin;
+  background: linear-gradient(90deg, #d62828, #e85d4a 50%, #2f9e44);
+  color: #fff; font-size: 3.4vmin; font-weight: 800; letter-spacing: .2vmin;
+  padding: .8vmin 3.4vmin; border-radius: 99px; box-shadow: 0 .7vmin 0 rgba(0,0,0,.15);
+}
+html.season-xmas .hero-fox { object-position: 50% 52%; }
+html.season-xmas h1 { color: #d62828; }
+
+/* 飘雪（transform 动画，GPU 友好；做题/读书/游戏时暂停隐藏） */
+.snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.snow-layer.hide { display: none; }
+.snow-layer i {
+  position: absolute; top: -6vmin; color: #fff; font-style: normal; line-height: 1;
+  text-shadow: 0 0 .6vmin rgba(120,170,220,.55);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  0%   { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--sway), 50vh, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) { .snow-layer { display: none; } }
+
+/* 岛屿与游乐场卡片顶部积雪 */
+html.season-xmas .island,
+html.season-xmas .arc-card { position: relative; }
+html.season-xmas .island::before,
+html.season-xmas .arc-card::before {
+  content: ''; position: absolute; top: -.8vmin; left: 7%; right: 7%; height: 3vmin;
+  background: #fff; border-radius: 3vmin 3vmin 1.8vmin 1.8vmin;
+  box-shadow: 0 .5vmin 0 rgba(58,47,91,.08), inset 0 -.5vmin 0 #e8f3ff;
+}
+
+/* 地图与闯关里的小狐狸挂上小圣诞树 */
+html.season-xmas .buddy { position: relative; }
+html.season-xmas .buddy::after {
+  content: '🎄'; position: absolute; right: -1.2vmin; bottom: -.4vmin;
+  font-size: 4.2vmin; filter: drop-shadow(0 .3vmin .3vmin rgba(0,0,0,.18));
+}
+
+/* 今日小探险条挂彩灯 */
+html.season-xmas .daily-bar {
+  background-image:
+    radial-gradient(circle, #ff5a5a 0 .55vmin, transparent .7vmin),
+    radial-gradient(circle, #ffd43b 0 .55vmin, transparent .7vmin),
+    radial-gradient(circle, #51cf66 0 .55vmin, transparent .7vmin),
+    radial-gradient(circle, #38b6ff 0 .55vmin, transparent .7vmin),
+    linear-gradient(rgba(255,255,255,.92), rgba(255,255,255,.92));
+  background-size: 8vmin 1.6vmin, 8vmin 1.6vmin, 8vmin 1.6vmin, 8vmin 1.6vmin, auto;
+  background-position: 0 0, 2vmin 0, 4vmin 0, 6vmin 0, 0 0;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+}
+
+/* CSS 圣诞帽（花园小狐狸 / 礼物） */
+.santa-hat { position: relative; display: inline-block; width: 11vmin; height: 8vmin; }
+.santa-hat::before {
+  content: ''; position: absolute; left: 1vmin; right: 1vmin; bottom: 1.6vmin; height: 6vmin;
+  background: linear-gradient(135deg, #ff6b6b, #c92a2a);
+  clip-path: polygon(0 100%, 100% 100%, 70% 18%, 30% 0);
+}
+.santa-hat::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.4vmin;
+  background: #fff; border-radius: 99px; box-shadow: 0 .3vmin .4vmin rgba(0,0,0,.12);
+}
+.santa-hat i {
+  position: absolute; left: 1.4vmin; top: -.8vmin; width: 2.6vmin; height: 2.6vmin;
+  background: #fff; border-radius: 50%; box-shadow: 0 .2vmin .4vmin rgba(0,0,0,.12);
+}
+.santa-hat.big { transform: scale(1.7); margin: 4vmin 4vmin 0; }
+.hat-slot .santa-hat { transform: translateY(-2vmin) rotate(-8deg); }
+.garden-preview:has(.santa-hat) { padding-top: 3.6vmin; }
+
+/* 圣诞礼物弹窗 */
+.gift-card .modal-btns[hidden] { display: none !important; }
+.gift-card { gap: 1.6vmin; }
+.gift-box {
+  font-size: 20vmin; line-height: 1; background: transparent; padding: 0;
+  display: flex; align-items: flex-end; justify-content: center; gap: 2vmin; min-height: 24vmin;
+  animation: gift-wiggle 1.4s ease-in-out infinite;
+}
+.gift-box.opened { animation: pop .45s backwards; cursor: default; }
+.gift-tree { font-size: 18vmin; line-height: 1; }
+@keyframes gift-wiggle {
+  0%, 60%, 100% { transform: rotate(0) scale(1); }
+  70% { transform: rotate(-8deg) scale(1.05); }
+  80% { transform: rotate(8deg) scale(1.05); }
+  90% { transform: rotate(-4deg); }
+}
