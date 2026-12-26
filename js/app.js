@@ -52,22 +52,27 @@ function getLevelsFor(id) {
     const v2 = GAMES.math.levels;
     const base = [
       { key: 'count10', name: '数一数 · 点点乐', intro: [zhClip('仔细数一数，画面里一共有多少个呢？')], build: () => V3_GEN.count10(12), badge: '新' },
-      { key: 'split5', name: '分苹果 · 5分解', intro: [zhClip('把果子分进两个篮子，看看一个数能分成哪两个好朋友！')], build: () => V3_GEN.split5(12), badge: '新' },
+      { key: 'storyAdd5', name: '加法小剧场 · 5以内', intro: [zhClip('加法小剧场开演啦！看一看又来了几个，数一数一共有几个。')], build: () => V3_GEN.storyAdd5(10), badge: '生动' },
+      { key: 'storySub5', name: '减法小剧场 · 5以内', intro: [zhClip('减法小剧场开演啦！看一看走掉了几个，数一数还剩几个。')], build: () => V3_GEN.storySub5(10), badge: '生动' },
       { key: 'party5', name: '派对加减 · 5以内', intro: [zhClip('小动物开派对啦！点一点放进或吃掉，算一算还剩多少。')], build: () => V3_GEN.party5(12), badge: '新' },
+      { key: 'hop10', name: '跳跳兔 · 数轴加减', intro: [zhClip('跳跳兔来啦！向前跳是加，向后跳是减，点一点帮它跳吧！')], build: () => V3_GEN.hop10(10), badge: '生动' },
+      { key: 'split5', name: '分苹果 · 5分解', intro: [zhClip('把果子分进两个篮子，看看一个数能分成哪两个好朋友！')], build: () => V3_GEN.split5(12), badge: '新' },
       { key: 'compare10', name: '比大小 · 大嘴巴', intro: [zhClip('大嘴巴总是朝着更大的数哦，来比一比吧！')], build: () => V3_GEN.compare10(12), badge: '新' },
+      { key: 'storyMix10', name: '加减小剧场 · 10以内', intro: [zhClip('这一关有加也有减，看清楚是来了还是走了哦！')], build: () => V3_GEN.storyMix10(12), badge: '生动' },
       { key: 'tenframe10', name: '十格果盒 · 凑10', intro: [zhClip('把果盒装满十个，记一记谁和谁合起来是十！')], build: () => V3_GEN.tenframe10(12), badge: '新' },
       { key: 'pairSum10', name: '凑十连连看', intro: [zhClip('谁和谁加起来等于十？快帮好朋友连线吧！')], build: () => V3_GEN.pairSum10(10), badge: '新' },
       { key: '0', name: v2[0].name, intro: v2[0].intro, qs: v2[0].qs },
-      { key: 'makeTen20', name: '凑十魔法 · 20内', intro: [zhClip('先把左边凑满十，再加剩下的，大数加法一下子变简单！')], build: () => V3_GEN.makeTen20(10), badge: '新' },
-      { key: 'subTen20', name: '拆十果盒 · 20内', intro: [zhClip('点一点拿走果子，看看果盒里还剩下几个！')], build: () => V3_GEN.subTen20(10), badge: '新' },
       { key: 'neighbor20', name: '邻居数字小火车', intro: [zhClip('看一看前后挨着的数字，问号车厢应该是几？')], build: () => V3_GEN.neighbor20(12), badge: '新' },
-      { key: '3', name: v2[3].name, intro: v2[3].intro, qs: v2[3].qs },
-      { key: '4', name: v2[4].name, intro: v2[4].intro, qs: v2[4].qs },
       { key: 'shapes', name: '认识形状乐园', intro: [zhClip('圆形、三角形、正方形，一起来认图形！')], build: () => V3_GEN.shapes(), badge: '新' },
+      { key: '4', name: v2[4].name, intro: v2[4].intro, qs: v2[4].qs },
       { key: '5', name: v2[5].name, intro: v2[5].intro, qs: v2[5].qs },
       { key: '7', name: v2[7].name, intro: v2[7].intro, qs: v2[7].qs },
     ];
     if (showChal) {
+      // 高手挑战营：20 以内凑十 / 拆十、100 以内排序，以及原 v2 的大数与进退位
+      base.push({ key: 'makeTen20', name: '凑十魔法 · 20内', intro: [zhClip('先把左边凑满十，再加剩下的，大数加法一下子变简单！')], build: () => V3_GEN.makeTen20(10), challenge: true });
+      base.push({ key: 'subTen20', name: '拆十果盒 · 20内', intro: [zhClip('点一点拿走果子，看看果盒里还剩下几个！')], build: () => V3_GEN.subTen20(10), challenge: true });
+      base.push({ key: '3', name: v2[3].name, intro: v2[3].intro, qs: v2[3].qs, challenge: true });
       [1, 2, 6, 8, 9].forEach(idx => {
         base.push({ key: String(idx), name: v2[idx].name, intro: v2[idx].intro, qs: v2[idx].qs, challenge: true });
       });
@@ -144,7 +149,7 @@ function showMap(speak) {
 
   const daily = Store.dailyStatus();
   const dailySteps = [
-    { id: 'math', icon: '🍎', label: '数学小游戏', run: () => startLevel('math', 'tenframe10', () => showMap(false)) },
+    { id: 'math', icon: '🍎', label: '数学小游戏', run: () => startLevel('math', ['storyAdd5', 'storySub5', 'hop10'][new Date().getDate() % 3], () => showMap(false)) },
     { id: 'culture', icon: '📖', label: '绘本 / 古诗', run: () => {
       const unreadBook = V3_DATA.books.find(b => !Store.data.booksRead[b.id]);
       if (unreadBook) return StoryBook.open(unreadBook, () => showMap(false));
@@ -396,16 +401,18 @@ function nextQuestion() {
   stage.innerHTML = q.stage || '';
   opts.innerHTML = '';
 
+  const intro = s.first ? (s.lv.intro || []) : [];
   const ctx = {
     active: () => session === s && !s.locked,
     errs: () => s.errs,
     miss: () => { s.errs++; },
     solved: () => solved(),
+    intro,
   };
   Engines.render(q, stage, opts, ctx);
 
-  const intro = s.first ? (s.lv.intro || []) : [];
-  Voice.say(intro.concat(q.say || []));
+  // 动画类题目（加减小剧场 / 跳跳兔）自己控制讲故事和动画的节奏
+  if (!q.selfVoice) Voice.say(intro.concat(q.say || []));
   s.first = false;
 
   // 后台预加载当前题反馈音频 & 下一题音频，切换更流畅

@@ -50,7 +50,7 @@ function collectClips() {
     Audio: function () {}, window: {}, __add: add,
   };
   vm.createContext(ctx);
-  for (const f of ['js/core.js', 'js/store.js', 'js/bank.js', 'js/v3-data.js', 'js/v3-extra.js', 'js/season.js']) {
+  for (const f of ['js/core.js', 'js/store.js', 'js/bank.js', 'js/v3-data.js', 'js/v3-extra.js', 'js/season.js', 'js/math-fun.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   vm.runInContext(`
@@ -82,7 +82,7 @@ function collectClips() {
   for (const it of V3_DATA.shopItems) add('zh', `太好了！兑换了${it.name}！`);
 
   // 读取 app.js 中的关卡引导句
-  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js', 'js/season.js', 'js/arcade2.js', 'js/studio.js']) {
+  for (const f of ['js/app.js', 'js/guard.js', 'js/parent.js', 'js/arcade.js', 'js/season.js', 'js/arcade2.js', 'js/studio.js', 'js/math-fun.js']) {
     const fp = path.join(root, f);
     if (!fs.existsSync(fp)) continue;
     const src = fs.readFileSync(fp, 'utf8');
@@ -112,6 +112,7 @@ function collectClips() {
   if (V3_GEN.xmasWords) V3_GEN.xmasWords();
   if (V3_GEN.nyWords) V3_GEN.nyWords();
   if (V3_GEN.nyHanzi) V3_GEN.nyHanzi();
+  vm.runInContext('if (typeof MathFun !== "undefined") MathFun.allClips();', ctx);
 
   const radGroups = [
     { name: '三点水', mean: '和水有关', words: ['江', '河', '海', '洗'] },

@@ -17,7 +17,7 @@ const Engines = {
       a: this.listenAct,
       x: this.originMorph,
     };
-    const fn = map[q.t] || this.choice;
+    const fn = map[q.t] || (this.extra && this.extra[q.t]) || this.choice;
     fn.call(this, q, stage, opts, ctx);
   },
 

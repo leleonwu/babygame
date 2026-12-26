@@ -1,0 +1,105 @@
+/* 生动加减法（v3.9.0）：加减小剧场 + 跳跳兔数轴 */
+
+/* ---------- 小剧场场景 ---------- */
+.ms-scene {
+  position: relative; width: 100%; max-width: 118vmin; height: 28vmin; flex: none;
+  border-radius: 4vmin; border: .7vmin solid #fff; box-shadow: var(--card-shadow); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.ms-pond  { background: linear-gradient(#d8f3ff 0 30%, #74c0fc 30%, #4dabf7); }
+.ms-tree  { background: linear-gradient(#cfeeff, #eaf8ff 70%, #b2f2bb 70%); }
+.ms-grass { background: linear-gradient(#d0ebff 0 35%, #8ce99a 35%, #69db7c); }
+.ms-sky   { background: linear-gradient(#a5d8ff, #e7f5ff); }
+.ms-plate { background: linear-gradient(#fff4e6 0 55%, #e8b27a 55%, #d9975a); }
+.ms-bus   { background: linear-gradient(#d0ebff 0 62%, #868e96 62%, #6c757d); }
+
+.ms-deco span { position: absolute; font-size: 9vmin; line-height: 1; pointer-events: none; }
+.ms-deco .d1 { left: 3vmin; bottom: 2vmin; }
+.ms-row { display: flex; align-items: center; justify-content: center; gap: 3vmin; flex: none; }
+.ms-deco .d2 { right: 3vmin; bottom: 2vmin; }
+.ms-tree .ms-deco .d1 { font-size: 18vmin; left: -2vmin; bottom: -1vmin; }
+.ms-tree .branch { display: none; position: absolute; left: 12%; right: 6%; top: 58%; height: 1.6vmin; background: #8d5a2b; border-radius: 99px; }
+.ms-sky .ms-deco .d1 { left: 50%; bottom: .5vmin; transform: translateX(-50%); font-size: 10vmin; }
+.ms-sky .ms-deco .d2 { top: 2vmin; bottom: auto; opacity: .8; }
+.ms-plate .dish { position: absolute; left: 22%; right: 22%; top: 46%; height: 13vmin; border-radius: 50%; background: #fff; box-shadow: 0 .8vmin 0 rgba(0,0,0,.12); }
+.ms-plate .ms-deco .d1 { right: 3vmin; left: auto; }
+.ms-bus .ms-deco .d1 { font-size: 15vmin; left: 1vmin; bottom: 1vmin; }
+
+.ms-items {
+  position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+  gap: 1vmin 1.6vmin; max-width: 74%; padding: 1vmin;
+}
+.ms-tree .ms-items { margin-top: -4vmin; }
+.ms-sky .ms-items { margin-top: -7vmin; }
+.ms-plate .ms-items { margin-top: 2vmin; }
+.ms-item { position: relative; font-size: 9vmin; line-height: 1; transition: opacity .3s, filter .3s; }
+.ms-items.many .ms-item { font-size: 6.6vmin; }
+.ms-pond .ms-item { animation: bob 2.6s ease-in-out infinite; }
+.ms-item.ghost { opacity: .18; filter: grayscale(1); }
+.ms-item.counted { filter: drop-shadow(0 0 1.4vmin #ffd43b); transform: scale(1.12); transition: transform .2s; }
+.ms-item.counted::after {
+  content: attr(data-n); position: absolute; left: 50%; top: -1vmin; transform: translateX(-50%);
+  min-width: 4.6vmin; height: 4.6vmin; border-radius: 99px; background: #ff6b2c; color: #fff;
+  font-size: 3vmin; font-weight: 800; display: flex; align-items: center; justify-content: center; font-family: inherit;
+}
+
+/* 进场动画 */
+.ms-item.in-right { animation: ms-in-right .55s cubic-bezier(.3,1.3,.5,1) backwards; }
+.ms-item.in-top { animation: ms-in-top .6s cubic-bezier(.3,1.3,.5,1) backwards; }
+.ms-item.in-bottom { animation: ms-in-bottom .6s cubic-bezier(.3,1.3,.5,1) backwards; }
+@keyframes ms-in-right { from { transform: translateX(40vmin) scale(.8); opacity: 0; } }
+@keyframes ms-in-top { from { transform: translateY(-26vmin) scale(.8); opacity: 0; } }
+@keyframes ms-in-bottom { from { transform: translateY(26vmin) scale(.8); opacity: 0; } }
+
+/* 离场：复制一个飞走，原位置留下淡淡的影子，方便理解「拿走了几个」 */
+.ms-fly { position: fixed; z-index: 70; line-height: 1; pointer-events: none; }
+.ms-fly.left { animation: ms-out-left 1s ease-in forwards; }
+.ms-fly.right { animation: ms-out-right 1s ease-in forwards; }
+.ms-fly.up { animation: ms-out-up 1.05s ease-in forwards; }
+.ms-fly.eat { animation: ms-out-eat .8s ease-in forwards; }
+@keyframes ms-out-left { to { transform: translateX(-46vmin) rotate(-8deg); opacity: 0; } }
+@keyframes ms-out-right { to { transform: translateX(46vmin) translateY(-4vmin); opacity: 0; } }
+@keyframes ms-out-up { to { transform: translateY(-40vmin) rotate(10deg); opacity: 0; } }
+@keyframes ms-out-eat { 40% { transform: scale(1.2) rotate(-10deg); } to { transform: translateX(26vmin) scale(.1) rotate(40deg); opacity: 0; } }
+
+/* 算式 */
+.ms-eq { display: flex; align-items: center; gap: 1.6vmin; font-size: 7vmin; font-weight: 800; color: #3a2f5b; }
+.ms-eq .n { min-width: 9vmin; text-align: center; }
+.ms-eq .q2, .ms-eq .q3 { color: #ff6b2c; background: #fff3e2; border-radius: 2vmin; padding: 0 1.4vmin; }
+.ms-eq .op { color: #ff6b2c; }
+.ms-count {
+  font-size: 3.4vmin; font-weight: 800; padding: 1vmin 3vmin; border-radius: 99px;
+  background: #fff; color: #1971c2; border: .5vmin solid #74c0fc; box-shadow: var(--card-shadow);
+}
+.ms-count[hidden] { display: inline-block; visibility: hidden; } /* 占位，避免算式左右跳动 */
+
+/* 答案选项：数字下面带圆点 */
+.opt.ms-opt { min-width: 22vmin; min-height: 15vmin; }
+.opt.ms-opt .lbl { font-size: 2.6vmin; letter-spacing: .3vmin; color: #ff8a3d; max-width: 22vmin; word-break: break-all; line-height: 1.1; }
+
+/* ---------- 跳跳兔数轴 ---------- */
+.hop-wrap { width: 100%; max-width: 118vmin; flex: none; padding: 0 5vmin; }
+.hop-track {
+  position: relative; height: 30vmin; background: linear-gradient(#e7f5ff 0 70%, #b2f2bb 70%);
+  border-radius: 4vmin; border: .7vmin solid #fff; box-shadow: var(--card-shadow); margin: 0 auto;
+}
+.hop-track::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 30%; height: .8vmin; background: #495057; border-radius: 99px; }
+.hop-tick { position: absolute; bottom: 30%; width: 0; }
+.hop-tick::before { content: ''; position: absolute; left: -.3vmin; bottom: -1.6vmin; width: .6vmin; height: 3.2vmin; background: #495057; border-radius: 99px; }
+.hop-tick b { position: absolute; left: 50%; top: 2.4vmin; transform: translateX(-50%); font-size: 4vmin; color: #3a2f5b; }
+.hop-tick.start b { color: #1971c2; }
+.hop-tick.hint b { color: #fff; background: #ff6b2c; border-radius: 99px; padding: 0 1vmin; animation: pulse .9s ease-in-out infinite; }
+.hop-bunny {
+  position: absolute; bottom: 33%; font-size: 10vmin; line-height: 1; transform: translateX(-50%);
+  transition: left .45s ease-in-out;
+}
+.hop-bunny.flip { transform: translateX(-50%) scaleX(-1); }
+.hop-bunny.jump { animation: hop-jump .45s ease-out; }
+.hop-bunny.flip.jump { animation: hop-jump-flip .45s ease-out; }
+@keyframes hop-jump { 50% { transform: translateX(-50%) translateY(-7vmin); } }
+@keyframes hop-jump-flip { 50% { transform: translateX(-50%) scaleX(-1) translateY(-7vmin); } }
+.hop-paw { position: absolute; bottom: 34%; font-size: 4vmin; opacity: .55; transform: translateX(-50%); }
+.opt.hop-btn { min-width: 34vmin; background: #fff9db; border-color: #ffd43b; }
+.opt.hop-btn .big { font-size: 8vmin; }
+.opt.hop-btn.used { opacity: .4; }
+.opt.ms-opt .lbl i { display: block; font-style: normal; }

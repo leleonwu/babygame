@@ -73,7 +73,7 @@ const Parent = {
   formatKey(k) {
     const parts = String(k).split(':');
     if (parts[0] === 'math') {
-      const m = { split: '分合', add5: '5以内加', sub5: '5以内减', bond10: '凑十', add20: '凑十加', sub20: '拆十减' };
+      const m = { split: '分合', add5: '5以内加', sub5: '5以内减', bond10: '凑十', add20: '凑十加', sub20: '拆十减', sadd: '加法小剧场', ssub: '减法小剧场', hop: '跳跳兔' };
       return `${m[parts[1]] || '数学'} ${parts[2] || ''}`.trim();
     }
     if (parts[0] === 'poem') {
